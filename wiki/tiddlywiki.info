@@ -1,8 +1,6 @@
 {
   "description": "TW-Math development wiki",
   "plugins": [
-    "tiddlywiki/filesystem",
-    "tiddlywiki/tiddlyweb",
     "tiddlywiki/katex",
     "tiddlywiki/highlight",
     "nikorion/math",
