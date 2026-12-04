@@ -7,15 +7,16 @@
 <meta name="theme-color" content="#14151f">
 <title>🧮 TiddlyWiki Math.js Widget</title>
 <meta name="description" content="This project is under active development and is not production-ready.Expect breaking changes, unstable behavior, and ongoing API adjustments.">
-<meta name="generator" content="readme-html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23b8a4ff'/%3E%3Cstop offset='.55' stop-color='%236fd3f2'/%3E%3Cstop offset='1' stop-color='%23ff9fcf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%2314151f'/%3E%3Cpath d='M9 8h9a5 5 0 0 1 0 10h-4l6 6' fill='none' stroke='url(%23g)' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M9 8v16' stroke='url(%23g)' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="generator" content="markdown-html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23b8a4ff'/%3E%3Cstop%20offset='.55'%20stop-color='%236fd3f2'/%3E%3Cstop%20offset='1'%20stop-color='%23ff9fcf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%2314151f'/%3E%3Cpath%20d='M9%208h9a5%205%200%200%201%200%2010h-4l6%206'%20fill='none'%20stroke='url(%23g)'%20stroke-width='3.2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Cpath%20d='M9%208v16'%20stroke='url(%23g)'%20stroke-width='3.2'%20stroke-linecap='round'/%3E%3C/svg%3E">
+<noscript><style>.lang-page[hidden]{display:block}</style></noscript>
 <style>
 @layer reset, base, mise-en-page, composants, code, utilitaires;
 
 /* ---------- Jetons de design ----------
-   Deux mesures sur --fond (#14151f) : WCAG 2 (ratio) et APCA (Lc, WCAG 3 en projet).
+   Deux mesures sur --fond (#14151f) : WCAG 2 (ratio) et APCA (Lc, candidat pour WCAG 3).
    Texte 11,6:1 / Lc 76 (doux, sans blanc pur, comme le chapô) ; titres Lc 97 ; chapô Lc 76 ;
-   liens, survol, code en ligne Lc 74 (minimum APCA pour 18,5 px en graisse 400) ;
+   liens, survol, code en ligne Lc 74 (suffisant pour 19 px en graisse 400) ;
    atténué Lc 70 (sommaire, étiquettes) ; commentaires de code Lc 60. */
 :root {
   color-scheme: dark;
@@ -30,7 +31,7 @@
   --texte-fort: #eef0f8;
   --texte-attenue: #c0c4d3;
 
-  --violet: #b8a4ff;
+  --violet: #bdaaff; /* >= 7:1 sur toutes les surfaces (surface-2 : 7,27), critère AAA 1.4.6 */
   --cyan: #6fd3f2;
   --rose: #ff9fcf;
   --ambre: #ffc778;
@@ -49,11 +50,16 @@
   --police-code: "Cascadia Code", "JetBrains Mono", "Fira Code", ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
 
   --mesure: 32.7em; /* en em : suit la taille du texte ; <= 80 caractères sur les lignes les plus denses (WCAG 1.4.8 AAA, mesuré) */
+  --mesure-large: 54em; /* tableaux et blocs de code : plus large que le texte courant (ne s'applique qu'à eux, jamais au texte) */
+  --sommaire-largeur: 18rem; /* même largeur masquable (panneau superposé) ou non (posé en marge) */
   --rayon: 0.75rem;
   --rayon-petit: 0.4rem;
   --marge: clamp(1rem, 4vw, 2.5rem);
   --haut-fixe: 1.5rem;
 }
+/* Hors couche, comme les jetons : bouton Sommaire fixe en haut à gauche (bas à ≈ 3,75 rem) tant qu'il est
+   visible ; l'élément focalisé ne doit pas passer dessous (WCAG 2.4.11 et 2.4.12). */
+@media (max-width: 84.99rem) { :root[data-sommaire-js] { --haut-fixe: 4.5rem; } }
 
 @layer reset {
   *, *::before, *::after { box-sizing: border-box; }
@@ -78,7 +84,7 @@
     background: var(--fond);
     color: var(--texte);
     font-family: var(--police);
-    font-size: clamp(1rem, 0.92rem + 0.3vw, 1.1563rem);
+    font-size: 1.1875rem; /* 19 px à toute largeur, mobile compris (décision 2026-10-21, comme GOV.UK) */
     line-height: 1.72;
     font-kerning: normal;
     font-optical-sizing: auto;
@@ -97,24 +103,25 @@
   a:hover { color: var(--lien-survol); text-decoration-color: currentColor; }
   @media (prefers-reduced-motion: no-preference) {
     /* Entrée rapide, sortie lente : le rose s'efface en douceur */
-    a { transition: color 0.6s ease, text-decoration-color 0.6s ease; }
-    a:hover { transition-duration: 0.15s; }
-    .ancre { transition: opacity 0.45s ease, color 0.3s ease; }
-    :is(h2, h3, h4, h5, h6):hover .ancre, .ancre:focus-visible { transition-duration: 0.9s, 0.3s; }
+    /* Durées (NN/g, Material) : entrée un peu plus longue que la sortie, 400 ms au plus. */
+    a { transition: color 0.15s ease, text-decoration-color 0.15s ease; }
+    a:hover { transition-duration: 0.2s; }
+    .ancre { transition: opacity 0.2s ease, color 0.2s ease; }
+    :is(h2, h3, h4, h5, h6):hover .ancre, .ancre:focus-visible { transition-duration: 0.3s, 0.2s; }
   }
 }
 
 @layer mise-en-page {
+  /* Une seule colonne centrée, toujours (en-tête, corps, pied identiques) : le sommaire n'est plus
+     une colonne fixe dans cette grille, voir plus bas — c'est ce qui permet au débordement des
+     tableaux/code (plus bas) de se centrer par un calcul CSS fiable, sans plus avoir à deviner la
+     largeur d'une colonne latérale. */
   .grille {
     display: grid;
     grid-template-columns: minmax(0, var(--mesure));
     justify-content: center;
     column-gap: clamp(2rem, 5vw, 4.5rem);
     padding-inline: var(--marge);
-  }
-  @media (min-width: 70rem) {
-    .grille { grid-template-columns: 14.5rem minmax(0, var(--mesure)); }
-    .grille > :only-child, .entete-texte, .pied p { grid-column: 2; }
   }
 
   .entete { position: relative; overflow: clip; padding-block: clamp(3rem, 9vw, 6.5rem) clamp(2rem, 5vw, 3.5rem); }
@@ -149,26 +156,37 @@
   .badges img { block-size: 1.25rem; inline-size: auto; border-radius: 0.25rem; }
 
   .langues ul { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin-block-end: 1.6rem; }
-  .langues :is(a, span) {
-    display: inline-block;
+  .langues :is(a, span, button) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
     padding: 0.2rem 0.8rem;
     border: 1px solid var(--bordure);
     border-radius: 999px;
+    font: inherit;
     font-size: 0.85rem;
     font-weight: 600;
     letter-spacing: 0.01em;
     text-decoration: none;
     color: var(--texte-attenue);
+    background: none;
   }
-  .langues a:hover { color: var(--texte-fort); border-color: var(--violet); }
-  .langues [aria-current] { color: var(--fond); background: var(--texte-fort); border-color: var(--texte-fort); }
+  .langues button { cursor: pointer; }
+  .langues :is(a, button):hover { color: var(--texte-fort); border-color: var(--violet); }
+  .langues [aria-current], .langues [aria-pressed="true"] { color: var(--fond); background: var(--texte-fort); border-color: var(--texte-fort); }
 
   .corps { padding-block-end: 4rem; }
   main:focus { outline: none; }
-
+  /* Arrivée par le lien d'évitement : liseré cyan à gauche du premier titre, une seconde, puis fondu. */
+  .prose :is(h2, h3, h4)[data-arrivee] { box-shadow: -0.5rem 0 0 0 var(--fond), -0.7rem 0 0 0 var(--cyan); }
+  @media (prefers-reduced-motion: no-preference) { .prose :is(h2, h3, h4) { transition: box-shadow 0.6s ease-out; } }
   .sommaire {
-    font-size: 0.9rem;
-    line-height: 1.45;
+    /* Pas de font-size ici (reste hérité du corps, comme .grille) : var(--mesure) est en em et doit
+       se résoudre dans le MÊME contexte de taille que la colonne de texte, pour le positionnement en
+       marge plus bas (calc(50vw - var(--mesure)/2 …)) — sinon le panneau se décale (vécu 2026-10-20 :
+       chevauchait le titre, var(--mesure) valait alors ~22 % de moins que prévu). Taille 0.9rem reportée
+       sur .sommaire ol (rem, indépendant de ce contexte) : rendu visuel inchangé. */
+    line-height: 1.5;
     margin-block-end: 2.5rem;
     padding: 1.1rem 1.25rem;
     background: var(--surface);
@@ -183,10 +201,12 @@
     color: var(--texte-attenue);
     margin-block-end: 0.7rem;
   }
-  .sommaire ol { list-style: none; padding: 0; display: grid; gap: 0.1rem; }
+  .sommaire ol { font-size: 0.9rem; list-style: none; padding: 0; display: grid; gap: 0.1rem; }
   .sommaire ol ol { padding-inline-start: 0.85rem; margin-block: 0.1rem 0.3rem; }
   .sommaire a {
-    display: block;
+    display: flex;
+    align-items: center;
+    min-block-size: 2.75rem; /* cible >= 44 px, WCAG AAA 2.5.5 */
     padding: 0.28rem 0.7rem;
     border-inline-start: 2px solid transparent;
     border-radius: 0 var(--rayon-petit) var(--rayon-petit) 0;
@@ -194,27 +214,201 @@
     text-decoration: none;
   }
   .sommaire a:hover { color: var(--texte-fort); background: var(--surface-2); }
+  /* Contour de focus calé sur le bord du lien (décalage -2px = épaisseur de la bordure gauche, coins
+     gauches droits) : son côté gauche se superpose à la barre cyan de la section en cours au lieu de
+     la doubler. */
+  .sommaire a:focus-visible { outline-offset: -2px; border-radius: 0 var(--rayon-petit) var(--rayon-petit) 0; }
   .sommaire a[aria-current] { color: var(--texte-fort); border-inline-start-color: var(--cyan); background: rgb(111 211 242 / 0.08); }
-  @media (min-width: 70rem) {
-    .sommaire {
-      position: sticky;
+
+  /* Accordéon natif (<details name=…>) : un seul sous-groupe ouvert à la fois, pas de JS requis.
+     Le lien du h2 reste hors du <summary> (ne porte que le chevron) pour ne pas mélanger navigation
+     et dépli/repli sur un même clic — le chevron est superposé en absolu plutôt que mis en ligne par
+     flex sur <details> lui-même (display: contents y est mal supporté pour garder le dépli natif). */
+  .sommaire li:has(> details) { position: relative; }
+  .sommaire li:has(> details) > a { padding-inline-end: 3.1rem; }
+  .sommaire summary {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: var(--rayon-petit);
+    color: var(--texte-attenue);
+    cursor: pointer;
+    list-style: none;
+  }
+  .sommaire summary::-webkit-details-marker { display: none; }
+  .sommaire summary:hover { color: var(--texte-fort); background: var(--surface-2); }
+  .sommaire summary svg {
+    inline-size: 0.8em;
+    block-size: 0.8em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: no-preference) { .sommaire summary svg { transition: rotate 0.15s ease; } }
+  .sommaire details[open] > summary svg { rotate: 90deg; }
+
+  /* Panneau superposé, replié par défaut : seulement si le JS a pu s'initialiser (attribut posé par
+     page.js sur <html>). Sans JS, le sommaire reste affiché normalement en haut du contenu — aucune
+     règle ci-dessous ne s'applique alors, donc toujours utilisable. */
+  :root[data-sommaire-js] .sommaire {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 30;
+    inline-size: min(var(--sommaire-largeur), 86vw);
+    max-block-size: none;
+    margin: 0;
+    /* padding-block-start : dégage le bouton « Sommaire » (fixe, même coin), avec la même marge de
+       recul que .entete un peu plus bas (3.25rem) plus un peu d'air sous le bouton. */
+    padding-block: 4.25rem 1.5rem;
+    padding-inline: 1.25rem;
+    border-radius: 0;
+    border-inline-end: 1px solid var(--bordure-douce);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    translate: -100% 0;
+    visibility: hidden;
+    box-shadow: 0.5rem 0 2rem rgb(0 0 0 / 0.35);
+    /* Légère transparence (panneau superposé seulement : ici recouvert par le rideau sombre déjà
+       assez opaque derrière, donc sans risque pour le contraste du texte) ; redevient pleine
+       opacité une fois posé en marge (>= 85rem, voir plus bas), où le panneau n'est plus un calque
+       mais un bloc normal du fond de page. */
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+  }
+  /* Le bouton dit déjà « Sommaire » : ne pas le répéter juste en dessous une fois le panneau ouvert.
+     Gardé pour le sans-JS (pas de bouton) et pour la version fixe en marge (>= 85rem, voir plus bas),
+     où rien d'autre n'identifie ce bloc. */
+  :root[data-sommaire-js] .sommaire h2 { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  :root[data-sommaire-js] .sommaire[data-ouvert] { translate: 0 0; visibility: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-sommaire-js] .sommaire { transition: translate 0.2s ease, visibility 0s linear 0.2s; }
+    :root[data-sommaire-js] .sommaire[data-ouvert] { transition: translate 0.25s ease, visibility 0s linear 0s; }
+  }
+  .sommaire-rideau {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    background: rgb(0 0 0 / 0.5);
+  }
+  :root[data-sommaire-js] .sommaire[data-ouvert] ~ .sommaire-rideau { display: block; }
+
+  /* Assez large pour que la marge gauche de la colonne centrée tienne le sommaire sans la recouvrir :
+     posé là en continu (plus besoin de l'ouvrir). Seuil approximatif (dépend de --mesure, qu'un
+     @media ne peut pas lire). La formule elle-même donne un espacement exact (2,5rem) entre le bord
+     droit du panneau et le bord gauche de la colonne, quelle que soit la valeur de --mesure (les deux
+     utilisent le même terme « 50vw - mesure/2 ») — espacement élargi de 1,5 à 2,5rem suite à un
+     chevauchement constaté 2026-10-20 (trop juste). position: fixed + calc(50vw …) plutôt qu'une
+     colonne de grille : indépendant du flux, aucun calcul de centrage à deviner (cf. le débordement
+     des tableaux plus haut, pour la même raison). */
+  @media (min-width: 85rem) {
+    /* Posé en marge, sans bouton pour l'annoncer : le libellé redevient utile ici. */
+    :root[data-sommaire-js] .sommaire h2 { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; }
+    :root[data-sommaire-js] .sommaire {
       inset-block-start: 2rem;
-      align-self: start;
-      max-block-size: calc(100dvh - 4rem);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      margin: 0;
-      padding: 0;
-      background: none;
-      border: 0;
+      inset-block-end: 2rem;
+      inset-inline-start: calc(50vw - var(--mesure) / 2 - var(--sommaire-largeur) - 2.5rem);
+      inline-size: var(--sommaire-largeur);
+      max-block-size: none;
+      padding-block: 1.1rem;
+      translate: 0 0;
+      visibility: visible;
+      box-shadow: none;
+      border-inline-end: 0;
+      background: var(--surface);
+    }
+    .sommaire-rideau { display: none !important; }
+    .sommaire-bouton { display: none !important; }
+  }
+
+  .sommaire-bouton {
+    position: fixed;
+    inset-block-start: 1rem;
+    inset-inline-start: 1rem;
+    z-index: 31;
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    min-block-size: 2.75rem;
+    border: 1px solid var(--bordure);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--texte-fort);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  :root[data-sommaire-js] .sommaire-bouton { display: inline-flex; }
+  .sommaire-bouton:hover { border-color: var(--violet); }
+  .sommaire-bouton svg { inline-size: 1.1em; block-size: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* Fenêtre très étroite : le bouton mord sur la colonne de lecture → icône seule (rond), libellé et
+     raccourci réapparaissent au survol, au focus clavier ou panneau ouvert. Le libellé reste dans
+     l'arbre d'accessibilité (masquage visuel, pas display:none). */
+  @media (max-width: 60.99rem) { /* mesuré : bouton déployé avec « Alt+S » (bord droit à 184 px) mord sur le texte jusqu'à ≈ 950 px */
+    :root[data-sommaire-js] .sommaire-bouton:not(:hover, :focus-visible, [aria-expanded="true"]) {
+      padding-inline: 0;
+      inline-size: 2.75rem;
+      justify-content: center;
+    }
+    :root[data-sommaire-js] .sommaire-bouton:not(:hover, :focus-visible, [aria-expanded="true"]) > :is(span, kbd) {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
-  @media (min-width: 40rem) and (max-width: 69.99rem) {
-    .sommaire > ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+  /* Le bouton est en position fixe, rien ne réserve sa place dans le flux : sans cette marge, il
+     recouvre le titre (vécu 2026-10-20, mobile). Seulement tant qu'il est visible (< 85rem). */
+  @media (max-width: 84.99rem) {
+    :root[data-sommaire-js] .entete { padding-block-start: calc(clamp(3rem, 9vw, 6.5rem) + 3.25rem); }
   }
 
   .pied { border-block-start: 1px solid var(--bordure-douce); padding-block: 2rem 3rem; font-size: 0.875rem; color: var(--texte-attenue); }
   .pied code { font-family: var(--police-code); font-size: 0.92em; color: var(--texte); }
+  .pied a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+
+  /* Icônes des normes respectées. Libellé toujours présent pour les lecteurs d'écran ; affiché au
+     survol ou au focus clavier, sans disparaître quand le pointeur le survole (WCAG 1.4.13), et
+     masquable avec Échap (voir page.js). Ancré sur la liste (pas sur chaque icône) pour ne jamais
+     dépasser de l'écran. */
+  .normes { position: relative; display: flex; flex-wrap: wrap; gap: 0.25rem; list-style: none; padding: 0; margin-block-start: 0.75rem; }
+  .norme { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border: 1px solid var(--bordure-douce); border-radius: 999px; color: var(--texte-attenue); cursor: default; }
+  .norme:hover, .norme:focus-visible { color: var(--texte-fort); border-color: var(--violet); }
+  .norme svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .norme-libelle {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: calc(100% + 0.5rem);
+    inline-size: max-content;
+    max-inline-size: 100%;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon);
+    background: var(--surface-2);
+    color: var(--texte-fort);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .norme:is(:hover, :focus-visible) .norme-libelle { opacity: 1; pointer-events: auto; }
+  :root[data-sans-infobulle] .norme-libelle { opacity: 0 !important; pointer-events: none !important; }
+  @media (prefers-reduced-motion: no-preference) {
+    .norme-libelle { transition: opacity 0.2s ease; }
+    .norme:is(:hover, :focus-visible) .norme-libelle { transition-duration: 0.25s; }
+  }
 
   .progression {
     position: fixed;
@@ -236,6 +430,15 @@
   /* Semi-light (350) : choix de l'utilisateur, plus fin sur fond sombre ; chapô et interface restent en 400 */
   .prose { font-weight: 350; text-wrap: pretty; hanging-punctuation: first; }
   .prose > * + * { margin-block-start: 1.15em; }
+  /* Espacement entre deux paragraphes >= 1,5 x l'interligne (1,72 -> 2,6em), WCAG AAA 1.4.8 : ne
+     concerne que des paragraphes consécutifs (pas ceux voisins d'une liste, d'un tableau, etc.). */
+  .prose p + p { margin-block-start: 2.6em; }
+  /* Paragraphe réduit à un texte en gras (« **Discord** » suivi d'une liste) : c'est un intertitre.
+     Même espace qu'un titre de niveau 5 au-dessus, collé à son contenu en dessous — quel que soit
+     l'élément qui le précède. */
+  .prose p.intertitre { margin-block-start: 1.6rem; }
+  .prose p.intertitre + * { margin-block-start: 0.5em; }
+  .prose :is(h2, h3, h4, h5, h6) + p.intertitre { margin-block-start: 0.75em; }
 
   .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
     position: relative;
@@ -261,10 +464,35 @@
     background: var(--degrade);
     margin-block-end: 0.9rem;
   }
-  .prose h3 { font-size: 1.28em; font-weight: 650; margin-block-start: 2.2rem; }
-  .prose h4 { font-size: 1.08em; font-weight: 650; margin-block-start: 1.8rem; }
+  /* Couleurs des titres tirées de la palette du thème (celles du dégradé du h1) : h2 violet, h3 cyan */
+  .prose h2 { color: var(--violet); }
+  .prose h3 { font-size: 1.28em; font-weight: 650; margin-block-start: 2.2rem; color: var(--cyan); }
+  /* h4 en police du texte (sans serif) : se distingue du h3 (serif, plus grand) au premier coup d'œil */
+  .prose h4 { font-family: var(--police); font-size: 1.02em; font-weight: 600; margin-block-start: 1.8rem; }
   .prose :is(h5, h6) { font-size: 1em; font-weight: 650; margin-block-start: 1.6rem; color: var(--texte); }
   .prose :is(h2, h3, h4, h5, h6) + * { margin-block-start: 0.75em; }
+
+  kbd {
+    font-family: var(--police-code);
+    font-size: 0.72em;
+    font-weight: 500;
+    padding: 0.1em 0.45em;
+    border: 1px solid var(--bordure);
+    border-radius: 0.3rem;
+    color: var(--texte-attenue);
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .sommaire-bouton kbd { margin-inline-start: 0.15rem; }
+
+  .icone-marque {
+    inline-size: 0.85em;
+    block-size: 0.85em;
+    display: inline-block;
+    vertical-align: -0.1em;
+    fill: currentColor;
+  }
 
   .ancre {
     margin-inline-start: 0.45em;
@@ -275,20 +503,20 @@
   }
   :is(h2, h3, h4, h5, h6):hover .ancre, .ancre:focus-visible { opacity: 1; }
   .ancre:hover { color: var(--cyan); }
-  @media (hover: none) { .ancre { opacity: 0.55; } }
+  @media (hover: none) { .ancre { opacity: 0.95; } }
 
-  .prose strong { color: var(--texte-fort); font-weight: 650; }
-  .prose em { color: #e1e3ee; }
+  .prose strong { color: var(--texte-fort); font-weight: 400; }
+  .prose em { color: inherit; }
 
   .prose :is(ul, ol) { padding-inline-start: 1.4em; }
   .prose li + li, .prose li > :is(ul, ol) { margin-block-start: 0.45em; }
-  .prose li > p + p { margin-block-start: 0.6em; }
+  .prose li > p + p { margin-block-start: 1.5lh; }
   .prose ul > li::marker { color: var(--violet); }
   .prose ol > li::marker { color: var(--cyan); font-weight: 650; font-variant-numeric: tabular-nums; }
   .prose li:has(> input[type="checkbox"]) { list-style: none; margin-inline-start: -1.4em; }
   .prose input[type="checkbox"] { accent-color: var(--violet); margin-inline-end: 0.5em; vertical-align: -0.1em; }
 
-  .prose a.externe::after {
+  .prose a.externe::after, .prose a.externe .mot-fin::after {
     content: "↗";
     content: "↗" / "";
     display: inline-block;
@@ -297,6 +525,11 @@
     text-decoration: none;
     color: var(--texte-attenue);
   }
+  /* Lien dont le dernier mot est enveloppé (.mot-fin) : la flèche s'y accroche et ne peut pas passer seule à la
+     ligne. Même idée pour le logo d'une marque (.icone-mot : logo + espace fine + premier mot). */
+  .prose a.externe.avec-fin::after { content: none; }
+  .mot-fin, .icone-mot { white-space: nowrap; }
+  .icone-mot .gloss-bulle { white-space: normal; }
 
   .prose blockquote {
     padding: 0.9rem 1.25rem;
@@ -306,6 +539,7 @@
     color: #c9ccdb;
   }
   .prose blockquote > * + * { margin-block-start: 0.7em; }
+  .prose blockquote > p + p { margin-block-start: 1.5lh; }
 
   .alerte {
     --teinte: var(--cyan);
@@ -316,6 +550,7 @@
     background: color-mix(in srgb, var(--teinte) 7%, var(--fond));
   }
   .alerte > * + * { margin-block-start: 0.6em; }
+  .alerte > p:not(.alerte-titre) + p { margin-block-start: 1.5lh; }
   .alerte-titre { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--teinte); }
   .alerte-icone { inline-size: 1.15em; block-size: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .alerte-tip { --teinte: var(--vert); }
@@ -328,33 +563,182 @@
   .prose img { border-radius: var(--rayon-petit); }
   .prose p > img:only-child { margin-inline: auto; }
 
+  /* Débordement contrôlé, aligné à gauche sur le texte (jamais vers la gauche : un débordement
+     centré mordait côté gauche jusque dans la marge du sommaire, vécu 2026-10-20). Tableaux et blocs
+     de code peuvent dépasser --mesure jusqu'à --mesure-large, sans jamais dépasser la marge droite
+     de la page : max-width = distance entre le bord gauche de la colonne de texte (50vw - mesure/2)
+     et le bord droit de la zone de contenu (100vw - marge). Pur CSS (min(), calc()), recalculé par
+     le navigateur à chaque redimensionnement — pas de mesure figée par convertir.mjs. Fiable depuis
+     que le sommaire n'est plus une colonne de la grille (ci-dessus) : plus de centrage asymétrique à
+     deviner, la formule n'a plus qu'à connaître --mesure, --mesure-large et --marge, tous fixes. */
+  .prose > :is(.tableau, .code) {
+    /* fit-content (mot-clé nu, pas la forme fonction fit-content(<cap>) : pas supportée pour
+       inline-size/width hors grille sur ce moteur, vérifié — CSS.supports la rejette) + un plafond en
+       max-inline-size : le bloc ne prend que la largeur dont son contenu a besoin, jusqu'à ce
+       plafond — un tableau compact reste compact, seul un tableau dense déborde réellement jusque là.
+       Avant, inline-size fixait TOUJOURS la largeur au plafond, donc le navigateur (table-layout:
+       auto) devait répartir cet espace entre les colonnes même sans besoin, gonflant au passage toute
+       colonne à l'en-tête long (vécu 2026-10-20). min-inline-size : jamais plus étroit que la colonne
+       de texte (--mesure), pour qu'un petit tableau ne paraisse pas incongru, plus étroit que la
+       prose qui l'entoure. */
+    min-inline-size: min(var(--mesure), 100%);
+    /* Plafond : du bord gauche réel de la colonne (max(marge, 50vw - mesure/2), donc la marge quand la fenêtre
+       est plus étroite que --mesure) jusqu'à la marge droite de la page. */
+    max-inline-size: min(var(--mesure-large), calc(100vw - var(--marge) - max(var(--marge), 50vw - var(--mesure) / 2)));
+    inline-size: fit-content;
+  }
+
+  /* Section « Sources » : une puce = un lien sur une seule ligne, quitte à dépasser la colonne de texte (même
+     plafond que les tableaux). Texte de lien de 80 caractères au plus (convertir.mjs le signale) : assez large dès
+     70 em de fenêtre ; en deçà, retour à la ligne normal plutôt qu'un débordement de la page. */
+  @media (min-width: 70em) {
+    .prose > ul.sources {
+      min-inline-size: min(var(--mesure), 100%);
+      max-inline-size: min(var(--mesure-large), calc(100vw - var(--marge) - max(var(--marge), 50vw - var(--mesure) / 2)));
+      inline-size: fit-content;
+    }
+    .prose > ul.sources li { white-space: nowrap; }
+  }
+
+  /* position: relative : les textes réservés aux lecteurs d'écran (.visuellement-cache, en absolu) restent dans le
+     tableau défilant au lieu de prolonger la page vers la droite (débordement horizontal à 375 px, mesuré). */
   .tableau {
+    position: relative;
     overflow-x: auto;
     border: 1px solid var(--bordure-douce);
     border-radius: var(--rayon);
     background: var(--surface);
   }
-  .tableau table { inline-size: 100%; border-collapse: collapse; font-size: 0.94em; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  /* Pas d'inline-size: 100% ici : une largeur en % empêche le navigateur d'utiliser la taille de
+     contenu réelle de la table (max-content) pour calculer le fit-content du conteneur .tableau
+     ci-dessus — toutes les tables retombaient alors sur le plancher --mesure, qu'elles en aient
+     besoin ou non (vécu 2026-10-20). Laissée libre, la table dicte sa propre largeur ; min-inline-size
+     évite seulement qu'elle s'écrase sous celle du conteneur si son contenu est plus étroit. */
+  .tableau table { min-inline-size: 100%; border-collapse: collapse; font-size: 0.94em; line-height: 1.5; font-variant-numeric: tabular-nums; }
   .tableau th, .tableau td { padding: 0.65rem 1rem; text-align: start; vertical-align: top; }
   .tableau thead th { background: var(--surface-2); color: var(--texte-fort); font-weight: 650; white-space: nowrap; }
   .tableau tbody tr + tr { border-block-start: 1px solid var(--bordure-douce); }
   .tableau tbody tr:hover { background: rgb(255 255 255 / 0.025); }
-  .tableau th[align="center"], .tableau td[align="center"] { text-align: center; }
-  .tableau th[align="right"], .tableau td[align="right"] { text-align: end; }
+  .tableau :is(th, td).aligne-center { text-align: center; }
+  .tableau :is(th, td).aligne-right { text-align: end; }
+
+  /* Notes de cellules trop longues (voir --lignes-cellule dans convertir.mjs) */
+  .note-marque { color: var(--violet); font-weight: 650; text-decoration: none; }
+  .note-marque:hover, .note-marque:focus-visible { color: var(--cyan); }
+  .notes-tableau { margin-block-start: 0.6rem; display: grid; gap: 0.35rem; }
+  .prose .notes-tableau { list-style: none; padding: 0; }
+  .prose .notes-tableau li + li { margin-block-start: 0; }
+  .notes-tableau li { font-size: 0.92em; color: var(--texte-attenue); }
+  .notes-tableau em { color: var(--texte); font-style: italic; }
+
+  /* Lien d'évitement : tombe du haut du viewport, centré sur la colonne de texte, à la même distance
+     du bord haut que le bouton « Sommaire » (1rem). Chute rapide puis ralentie sur le dernier dixième
+     du trajet. Caché au-dessus du viewport tant qu'il n'a pas le focus (reste focusable). */
+  /* Glossaire : termes liés à leur première occurrence (trait pointillé, hérite la couleur du texte pour
+     ne pas être confondus avec un lien externe) et liste de définitions avec lien de retour. */
+  .gloss { color: inherit; text-decoration-style: dotted; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 0.26em; }
+  .gloss:hover { color: var(--lien-survol); text-decoration-color: currentColor; }
+  /* Infobulle de la définition, en plus du lien vers le glossaire (qui reste le chemin accessible au
+     tactile et sans survol). Positionnée par page.js en position fixe (ne dépasse jamais d'un tableau
+     défilant ni de l'écran). Masquée aux lecteurs d'écran (aria-hidden) : la définition leur est donnée
+     par aria-describedby sur le lien. WCAG 1.4.13 respecté : survolable (un pont invisible de 1,5 rem
+     comble l'écart avec le mot, le pointeur peut y passer sans la fermer), masquable avec Échap,
+     persistante. Confort : la boîte visible est décalée du mot, donc le pointeur posé sur le mot ne la
+     recouvre pas. Largeur : s'étend jusqu'à 34 rem (~80 caractères, AAA 1.4.8) ou jusqu'à la marge
+     droite si elle est plus proche (page.js), avant de passer à la ligne. */
+  .gloss-bulle {
+    display: block;
+    position: fixed;
+    visibility: hidden;
+    opacity: 0;
+    scale: 0.4;
+    pointer-events: none;
+    z-index: 40;
+    inline-size: max-content;
+    max-inline-size: min(34rem, calc(100vw - 1rem));
+    padding: 0.6rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--violet) 65%, var(--surface-2));
+    border-radius: var(--rayon);
+    background: var(--surface-2);
+    box-shadow: 0 8px 22px rgb(0 0 0 / 0.5);
+    color: var(--texte-fort);
+    font-size: 0.85rem;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: start;
+    text-decoration: none;
+    white-space: normal; /* le mot (.gloss-mot) est en nowrap : sans ça le texte ne passe jamais à la ligne et déborde */
+    text-wrap: pretty;
+  }
+  /* Pont invisible entre le mot et la boîte (même hauteur que l'écart posé par page.js) : le pointeur
+     peut le traverser sans fermer l'infobulle. */
+  .gloss-bulle::before { content: ""; position: absolute; inset-inline: 0; block-size: 1.5rem; }
+  .gloss-bulle[data-cote="bas"]::before { inset-block-start: -1.5rem; }
+  .gloss-bulle[data-cote="haut"]::before { inset-block-end: -1.5rem; }
+  :root[data-sans-infobulle] .gloss-bulle { display: none !important; }
+  /* Apparition / disparition : fondu et zoom depuis le mot (départ lent, arrivée vive), ~0,3 s dans les
+     deux sens. page.js pose visibility:visible à l'ouverture et la retire à la fermeture ; la visibilité
+     bascule après le fondu à la fermeture (délai) pour que l'effet inverse soit visible. Sans animation
+     si l'utilisateur préfère moins de mouvement. */
+  .gloss-bulle { transition: opacity 0.2s cubic-bezier(0.6, 0, 0.2, 1), scale 0.2s cubic-bezier(0.6, 0, 0.2, 1), visibility 0s linear 0.2s; }
+  .gloss-bulle[style*="visible"] { opacity: 1; scale: 1; pointer-events: auto; transition-duration: 0.3s, 0.3s, 0s; transition-delay: 0s; }
+  .gloss-bulle[data-cote="bas"] { transform-origin: top left; }
+  .gloss-bulle[data-cote="haut"] { transform-origin: bottom left; }
+  @media (prefers-reduced-motion: reduce) { .gloss-bulle { transition: none; } }
+  :is(.glossaire, .prose dl) dt { margin-block-start: 1.1em; font-weight: 650; color: var(--texte-fort); }
+  :is(.glossaire, .prose dl) dt:first-child { margin-block-start: 0; }
+  :is(.glossaire, .prose dl) dd { margin-inline-start: 0; margin-block-start: 0.2em; }
+
+  /* Surlignage ==x==, indices/exposants, notes de bas de page [^1]. Surlignage : #f4e9b8 sur #3d3300 = 10,3:1. */
+  .prose mark { background: #3d3300; color: #f4e9b8; padding-inline: 0.2em; border-radius: 0.2em; }
+  .prose :is(sub, sup) { line-height: 0; }
+  /* Formules (MathML rendu à la génération) : héritent la couleur du texte ; la formule en bloc défile si trop large. */
+  .prose math { font-size: 1.1em; }
+  .prose .formule { margin-block: 1.4rem; overflow-x: auto; padding-block: 0.4rem; }
+  .prose .formule:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .note-ref a { color: var(--violet); font-weight: 650; text-decoration: underline; padding-inline: 0.1em; }
+  .note-ref a:hover, .note-ref a:focus-visible { color: var(--cyan); }
+  .notes-bas { margin-block-start: 3rem; padding-block-start: 1rem; border-block-start: 1px solid var(--bordure-douce); }
+  .notes-bas li { font-size: 0.92em; color: var(--texte-attenue); }
+  .note-retour { margin-inline-start: 0.3em; text-decoration: underline; color: var(--violet); }
+  .note-retour:hover, .note-retour:focus-visible { color: var(--cyan); }
+  .gloss-retour { margin-inline-start: 0.4em; text-decoration: none; }
+  .gloss-retour:hover { text-decoration: underline; }
 
   .evitement {
-    position: absolute;
-    inset-inline-start: 1rem;
-    inset-block-start: -10rem;
-    z-index: 20;
-    padding: 0.6rem 1rem;
-    background: var(--texte-fort);
-    color: var(--fond);
-    border-radius: var(--rayon-petit);
+    position: fixed;
+    inset-block-start: 1rem;
+    inset-inline-start: 50%;
+    translate: -50% -300%;
+    z-index: 32;
+    padding: 0.5rem 0.9rem;
+    min-block-size: 2.75rem;
+    border: 1px solid var(--bordure);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--texte-fort);
+    font-size: 0.85rem;
     font-weight: 650;
     text-decoration: none;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
   }
-  .evitement:focus { inset-block-start: 1rem; }
+  .evitement:hover { border-color: var(--violet); }
+  .evitement:focus { translate: -50% 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .evitement:focus { animation: chute 0.4s both; }
+  }
+  @keyframes chute {
+    0% { translate: -50% -300%; animation-timing-function: cubic-bezier(0.3, 0.6, 0.8, 0.9); }
+    60% { translate: -50% -30%; animation-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1); }
+    100% { translate: -50% 0; }
+  }
+  /* Colonne étroite (téléphone) : le lien centré chevauche le bouton « Sommaire » ; le bouton descend
+     alors sous lui tant que le lien a le focus. */
+  @media (max-width: 34rem) {
+    :root[data-sommaire-js]:has(.evitement:focus) .sommaire-bouton { inset-block-start: 4rem; }
+  }
 }
 
 @layer code {
@@ -387,7 +771,29 @@
     border-block-end: 1px solid var(--bordure-douce);
     background: var(--surface);
   }
-  .code-langue { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--texte-attenue); }
+  .code-langue svg { inline-size: 1.1em; block-size: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .code-langue { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--texte-attenue); }
+  /* Métadonnées d'un bloc : système (icône + libellé) et nom de fichier, à côté du langage ou des onglets,
+     chacun séparé par un filet. En largeur étroite, le libellé d'un système à icône se masque (reste lu). */
+  .code-gauche { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 0.75rem; min-inline-size: 0; }
+  .code-meta, .code-meta-actif { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 0; min-inline-size: 0; }
+  .code-meta-actif { flex: 1; }
+  .code-meta-actif[hidden] { display: none; }
+  /* Filet entre les onglets et le langage de l'onglet actif. */
+  .code-meta-actif > .code-langue { padding-inline-start: 0.75rem; border-inline-start: 1px solid var(--bordure); }
+  .code-meta-actif > .code-meta { margin-inline-start: 0.75rem; }
+  .code-systeme, .code-titre { display: inline-flex; align-items: center; gap: 0.4rem; padding-inline-start: 0.75rem; border-inline-start: 1px solid var(--bordure); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.02em; text-transform: none; color: var(--texte-attenue); }
+  .code-meta > :nth-child(n + 2) { margin-inline-start: 0.75rem; }
+  .code-titre { font-family: var(--police-code); font-size: 0.78rem; overflow-wrap: anywhere; }
+  .code-systeme svg.icone-systeme { inline-size: 1.05em; block-size: 1.05em; flex: none; fill: currentColor; stroke: none; }
+  .code-systeme svg.icone-systeme.trait { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .code-systemes-liste { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .code-systemes-liste svg.icone-systeme { margin-inline: 0.1rem; }
+  @media (max-width: 30rem) {
+    .code-systeme.avec-icone .code-systeme-texte { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  /* Ligne mise en valeur ({2,5-7} dans l'info string) : fond teinté + liseré, sans atténuer les autres lignes. */
+  .ligne-vive { display: inline-block; min-inline-size: calc(100% + 2.3rem); margin-inline: -1.15rem; padding-inline: 1.15rem; background: rgb(111 211 242 / 0.12); box-shadow: inset 3px 0 0 var(--cyan); }
   .copier {
     padding: 0.2rem 0.75rem;
     border: 1px solid var(--bordure);
@@ -397,10 +803,34 @@
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
-    min-block-size: 1.75rem;
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
   }
+  .copier { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+  .copier svg { inline-size: 1em; block-size: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .copier[data-etat="ok"] svg { display: none; }
   .copier:hover { color: var(--texte-fort); border-color: var(--violet); background: var(--surface-2); }
   .copier[data-etat="ok"] { color: var(--vert); border-color: currentColor; }
+
+  /* Onglets d'un bloc de code (un langage / interpréteur par onglet). Sans JS : tous les panneaux affichés l'un
+     sous l'autre, chacun précédé de son titre ; avec JS (data-onglets-js sur <html>) : onglets. */
+  .onglets { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .onglet {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    min-block-size: 2.75rem; padding: 0.2rem 0.9rem;
+    border: 1px solid transparent; border-radius: 999px;
+    background: none; color: var(--texte-attenue);
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer;
+  }
+  .onglet svg { inline-size: 1.1em; block-size: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .onglet:hover { color: var(--texte-fort); }
+  .onglet[aria-selected="true"] { color: var(--texte-fort); background: var(--surface-2); border-color: var(--bordure); box-shadow: inset 0 -2px 0 var(--cyan); }
+  .onglet-titre { display: flex; align-items: center; gap: 0.45rem; margin: 0; padding: 0.5rem 1.15rem; border-block-end: 1px solid var(--bordure-douce); background: var(--surface); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--texte-attenue); }
+  .onglet-titre svg { inline-size: 1.1em; block-size: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .onglet-panneau + .onglet-panneau { border-block-start: 1px solid var(--bordure-douce); }
+  :root[data-onglets-js] .onglet-titre { display: none; }
+  :root:not([data-onglets-js]) .code-onglets > .code-tete { display: none; }
 
   .code pre {
     margin: 0;
@@ -413,6 +843,9 @@
     color: #dfe2ee;
     font-variant-ligatures: none;
   }
+  /* Le <code> imbriqué reprend la police et la taille du <pre> : sans cela, la feuille UA lui impose le
+     générique « monospace » (pile --police-code ignorée, taille réduite par le navigateur). */
+  .code pre code { font-family: inherit; font-size: inherit; }
   .code pre:focus-visible { outline-offset: -2px; border-radius: 0; }
 
   /* Coloration highlight.js : chaque teinte >= 7:1 sur --code-fond, commentaires >= 5,5:1 */
@@ -425,6 +858,9 @@
   .hljs-attr, .hljs-attribute, .hljs-name, .hljs-selector-class, .hljs-selector-id { color: #ffabd6; }
   .hljs-variable, .hljs-template-variable, .hljs-params, .hljs-property { color: #f5c595; }
   .hljs-deletion { color: #ffa3a3; }
+  /* Shell (posés par colorerCommandes, pas par highlight.js) : programme appelé, et options -x / --xxx. */
+  .hljs-commande { color: #a8d0ff; font-weight: 600; } /* Lc 75 sur --code-fond */
+  .hljs-option { color: #e6cb94; } /* Lc 76 */
   .hljs-emphasis { font-style: italic; }
   .hljs-strong { font-weight: 700; }
 }
@@ -450,10 +886,14 @@
     :root { --fond: #fff; --texte: #1a1a1a; --texte-fort: #000; --texte-attenue: #444; --lien: #0645ad; --code-fond: #f6f6f8; --code-inline-fond: #eee; --code-inline: #6b2c00; --surface: #f6f6f8; --surface-2: #ececf0; --bordure: #ccc; --bordure-douce: #ddd; color-scheme: light; }
     body { background: #fff; font-size: 11pt; }
     .entete h1 { color: #000; background: none; }
-    .sommaire, .progression, .copier, .ancre, .evitement { display: none !important; }
+    .sommaire, .progression, .copier, .ancre, .evitement, .gloss-bulle, .onglets { display: none !important; }
+    :root[data-onglets-js] .onglet-panneau[hidden] { display: block !important; }
+    :root[data-onglets-js] .onglet-titre { display: flex !important; }
     .grille { grid-template-columns: 1fr !important; }
-    .code pre { white-space: pre-wrap; color: #1a1a1a; }
-    .prose a.externe::after { content: " (" attr(href) ")"; font-size: 0.8em; }
+    .prose > :is(.tableau, .code) { width: auto; max-width: 100%; inline-size: auto; }
+  .code pre { white-space: pre-wrap; color: #1a1a1a; }
+    .prose a.externe::after, .prose a.externe.avec-fin::after { content: " (" attr(href) ")"; font-size: 0.8em; }
+    .prose a.externe .mot-fin::after { content: none; }
     .prose :is(h2, h3) { break-after: avoid; }
     .code, .tableau, .alerte { break-inside: avoid; }
   }
@@ -461,14 +901,13 @@
 </style>
 </head>
 <body>
-<a class="evitement" href="#contenu">Skip to content</a>
+<a class="evitement" href="#en-contenu">Skip to content</a>
 <div class="progression" aria-hidden="true"></div>
-<header class="entete">
+<nav class="langues" aria-label="Language"><ul><li><button type="button" data-lang="en" aria-pressed="true">English</button></li><li><button type="button" data-lang="fr" aria-pressed="false">Français</button></li></ul></nav><div class="lang-page" lang="en" data-lang="en" data-titre="🧮 TiddlyWiki Math.js Widget" data-description="This project is under active development and is not production-ready.Expect breaking changes, unstable behavior, and ongoing API adjustments."><header class="entete">
 <div class="aurore" aria-hidden="true"><span></span><span></span><span></span></div>
 <div class="grille">
 <div class="entete-texte">
-<nav class="langues" aria-label="Language"><ul><li><span aria-current="page" lang="en">English</span></li><li><a href="README.fr.html" hreflang="fr" lang="fr">Français</a></li></ul></nav>
-<h1>🧮 TiddlyWiki Math.js Widget</h1>
+<h1><span aria-hidden="true">🧮</span> TiddlyWiki Math.js Widget</h1>
 <div class="chapo">
 <p>This project is under active development and is not production-ready.<br>Expect breaking changes, unstable behavior, and ongoing API adjustments.</p>
 </div>
@@ -477,13 +916,13 @@
 </div>
 </header>
 <div class="grille corps">
-<nav class="sommaire" aria-labelledby="sommaire-titre">
-<h2 id="sommaire-titre">Contents</h2>
-<ol><li><a href="#overview">Overview</a></li><li><a href="#features">Features</a></li><li><a href="#attributes">Attributes</a></li><li><a href="#usage">Usage</a></li><li><a href="#reserved-identifiers">Reserved identifiers</a></li><li><a href="#precision-and-performance">Precision and performance</a></li><li><a href="#installation">Installation</a></li><li><a href="#links">Links</a></li><li><a href="#technical-notes">Technical notes</a></li><li><a href="#limitations">Limitations</a></li><li><a href="#roadmap">Roadmap</a></li><li><a href="#version-history">Version history</a></li><li><a href="#credits">Credits</a></li><li><a href="#development">Development</a></li><li><a href="#license">License</a></li></ol>
+<nav class="sommaire" aria-labelledby="en-sommaire-titre">
+<h2 id="en-sommaire-titre">Contents</h2>
+<ol><li><a href="#en-overview">Overview</a></li><li><a href="#en-features">Features</a></li><li><a href="#en-attributes">Attributes</a></li><li><a href="#en-usage">Usage</a></li><li><a href="#en-reserved-identifiers">Reserved identifiers</a></li><li><a href="#en-precision-and-performance">Precision and performance</a></li><li><a href="#en-installation">Installation</a></li><li><a href="#en-links">Links</a></li><li><a href="#en-technical-notes">Technical notes</a></li><li><a href="#en-limitations">Limitations</a></li><li><a href="#en-roadmap">Roadmap</a></li><li><a href="#en-version-history">Version history</a></li><li><a href="#en-credits">Credits</a></li><li><a href="#en-development">Development</a><details name="sommaire-groupe-en"><summary aria-label="Subsections of Development"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></summary><ol><li><a href="#en-updating-mathjs">Updating Math.js</a></li></ol></details></li><li><a href="#en-license">License</a></li></ol>
 </nav>
-<main id="contenu" tabindex="-1">
+<main id="en-contenu" tabindex="-1">
 <article class="prose">
-<h2 id="overview">Overview<a class="ancre" href="#overview"><span class="visuellement-cache">Link to section « Overview »</span><span aria-hidden="true">#</span></a></h2>
+<h2 id="en-overview">Overview<a class="ancre" href="#en-overview"><span class="visuellement-cache">Link to section « Overview »</span><span aria-hidden="true">#</span></a></h2>
 <p>A lightweight TiddlyWiki widget integrating Math.js for inline expression
 evaluation with:</p>
 <ul>
@@ -495,17 +934,18 @@ evaluation with:</p>
 <li>static expression validation with friendly error messages</li>
 <li>KaTeX rendering by default when plugin is installed; graceful plain-text fallback</li>
 </ul>
-<h2 id="features">Features<a class="ancre" href="#features"><span class="visuellement-cache">Link to section « Features »</span><span aria-hidden="true">#</span></a></h2>
-<p><strong>Math.js engine</strong></p>
+<h2 id="en-features">Features<a class="ancre" href="#en-features"><span class="visuellement-cache">Link to section « Features »</span><span aria-hidden="true">#</span></a></h2>
+<p class="intertitre"><strong>Math.js engine</strong></p>
 <ul>
 <li>arithmetic and algebra</li>
-<li>functions: <code>sin</code>, <code>cos</code>, <code>sqrt</code>, <code>log</code>, <code>factorial</code>, <code>gcd</code>, and <a href="https://mathjs.org/docs/reference/functions.html" class="externe" rel="noopener">all others</a></li>
+<li>functions: <code>sin</code>, <code>cos</code>, <code>sqrt</code>, <code>log</code>, <code>factorial</code>, <code>gcd</code>, and <a href="https://mathjs.org/docs/reference/functions.html" class="externe avec-fin" rel="noopener">all <span class="mot-fin">others</span></a></li>
 <li>units with auto-simplification and explicit <code>to</code> conversion</li>
 <li>complex numbers (<code>2 + 3i</code>, <code>sqrt(-1)</code> → displayed normally)</li>
 </ul>
-<p><strong>Unicode operators and symbols</strong></p>
-<div class="tableau" role="region" tabindex="0" aria-label="Symbol · Meaning · Normalised to">
-<table>
+<p class="intertitre"><strong>Unicode operators and symbols</strong></p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-1">
+<table data-tableau="1">
+<caption id="en-tableau-titre-1" class="visuellement-cache">Features</caption>
 <thead>
 <tr>
 <th>Symbol</th>
@@ -515,93 +955,94 @@ evaluation with:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>×</code> (U+00D7)</td>
-<td>multiplication</td>
-<td><code>*</code></td>
+<td data-cell="0-0"><code>×</code> (U+00D7)</td>
+<td data-cell="0-1">multiplication</td>
+<td data-cell="0-2"><code>*</code></td>
 </tr>
 <tr>
-<td><code>·</code> (U+00B7)</td>
-<td>middle dot</td>
-<td><code>*</code></td>
+<td data-cell="1-0"><code>·</code> (U+00B7)</td>
+<td data-cell="1-1">middle dot</td>
+<td data-cell="1-2"><code>*</code></td>
 </tr>
 <tr>
-<td><code>÷</code> (U+00F7)</td>
-<td>division</td>
-<td><code>/</code></td>
+<td data-cell="2-0"><code>÷</code> (U+00F7)</td>
+<td data-cell="2-1">division</td>
+<td data-cell="2-2"><code>/</code></td>
 </tr>
 <tr>
-<td><code>−</code> (U+2212)</td>
-<td>minus sign</td>
-<td><code>-</code></td>
+<td data-cell="3-0"><code>−</code> (U+2212)</td>
+<td data-cell="3-1">minus sign</td>
+<td data-cell="3-2"><code>-</code></td>
 </tr>
 <tr>
-<td><code>–</code> (U+2013)</td>
-<td>en dash</td>
-<td><code>-</code></td>
+<td data-cell="4-0"><code>–</code> (U+2013)</td>
+<td data-cell="4-1">en dash</td>
+<td data-cell="4-2"><code>-</code></td>
 </tr>
 <tr>
-<td><code>°</code> (U+00B0)</td>
-<td>degree</td>
-<td><code> deg</code></td>
+<td data-cell="5-0"><code>°</code> (U+00B0)</td>
+<td data-cell="5-1">degree</td>
+<td data-cell="5-2"><code> deg</code></td>
 </tr>
 <tr>
-<td><code>√x</code></td>
-<td>square root</td>
-<td><code>sqrt(x)</code></td>
+<td data-cell="6-0"><code>√x</code></td>
+<td data-cell="6-1">square root</td>
+<td data-cell="6-2"><code>sqrt(x)</code></td>
 </tr>
 <tr>
-<td><code>∛x</code></td>
-<td>cube root</td>
-<td><code>cbrt(x)</code></td>
+<td data-cell="7-0"><code>∛x</code></td>
+<td data-cell="7-1">cube root</td>
+<td data-cell="7-2"><code>cbrt(x)</code></td>
 </tr>
 <tr>
-<td><code>π</code></td>
-<td>pi</td>
-<td><code>pi</code></td>
+<td data-cell="8-0"><code>π</code></td>
+<td data-cell="8-1">pi</td>
+<td data-cell="8-2"><code>pi</code></td>
 </tr>
 <tr>
-<td><code>τ</code></td>
-<td>tau = 2π</td>
-<td><code>(2*pi)</code></td>
+<td data-cell="9-0"><code>τ</code></td>
+<td data-cell="9-1">tau = 2π</td>
+<td data-cell="9-2"><code>(2*pi)</code></td>
 </tr>
 <tr>
-<td><code>∞</code></td>
-<td>infinity</td>
-<td><code>Infinity</code></td>
+<td data-cell="10-0"><code>∞</code></td>
+<td data-cell="10-1">infinity</td>
+<td data-cell="10-2"><code>Infinity</code></td>
 </tr>
 <tr>
-<td><code>ℯ</code> (U+212F)</td>
-<td>Euler&#39;s number</td>
-<td><code>e</code></td>
+<td data-cell="11-0"><code>ℯ</code> (U+212F)</td>
+<td data-cell="11-1">Euler's number</td>
+<td data-cell="11-2"><code>e</code></td>
 </tr>
 <tr>
-<td><code>‐</code> (U+2010)</td>
-<td>hyphen</td>
-<td><code>-</code></td>
+<td data-cell="12-0"><code>‐</code> (U+2010)</td>
+<td data-cell="12-1">hyphen</td>
+<td data-cell="12-2"><code>-</code></td>
 </tr>
 <tr>
-<td><code>x⁰</code>–<code>x⁹</code></td>
-<td>superscript digits (0–9)</td>
-<td><code>x^0</code>–<code>x^9</code></td>
+<td data-cell="13-0"><code>x⁰</code>–<code>x⁹</code></td>
+<td data-cell="13-1">superscript digits (0–9)</td>
+<td data-cell="13-2"><code>x^0</code>–<code>x^9</code></td>
 </tr>
 <tr>
-<td><code>½</code> <code>¼</code> <code>¾</code> …</td>
-<td>vulgar fractions (½ ⅓ ⅔ ¼ ¾ ⅕–⅘ ⅙ ⅚ ⅛–⅞)</td>
-<td><code>(1/2)</code> etc.</td>
+<td data-cell="14-0"><code>½</code> <code>¼</code> <code>¾</code> …</td>
+<td data-cell="14-1">vulgar fractions (½ ⅓ ⅔ ¼ ¾ ⅕–⅘ ⅙ ⅚ ⅛–⅞)</td>
+<td data-cell="14-2"><code>(1/2)</code> etc.</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><strong>Notation modes</strong></p>
-<div class="code" role="group" aria-labelledby="code-1-l">
-<div class="code-tete"><span class="code-langue" id="code-1-l">Text</span><button type="button" class="copier" data-copier hidden aria-describedby="code-1-l">Copy</button></div>
-<pre tabindex="0"><code>&lt;$math notation=&quot;auto&quot;&gt;0.00000012&lt;/$math&gt;       &lt;!-- switches to scientific --&gt;
-&lt;$math notation=&quot;fixed&quot; precision=&quot;2&quot;&gt;3.14&lt;/$math&gt;
-&lt;$math notation=&quot;bin&quot;&gt;42&lt;/$math&gt;                &lt;!-- 0b101010 --&gt;
-&lt;$math notation=&quot;hex&quot;&gt;255&lt;/$math&gt;               &lt;!-- 0xff --&gt;</code></pre>
+<p class="intertitre"><strong>Notation modes</strong></p>
+<div class="code" role="group" aria-labelledby="en-code-1-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-1-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-1-b" data-copier="" hidden aria-labelledby="en-code-1-b code-1-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code>&lt;$math notation="auto"&gt;0.00000012&lt;/$math&gt;       &lt;!-- switches to scientific --&gt;
+&lt;$math notation="fixed" precision="2"&gt;3.14&lt;/$math&gt;
+&lt;$math notation="bin"&gt;42&lt;/$math&gt;                &lt;!-- 0b101010 --&gt;
+&lt;$math notation="hex"&gt;255&lt;/$math&gt;               &lt;!-- 0xff --&gt;</code></pre>
 </div>
-<div class="tableau" role="region" tabindex="0" aria-label="Value · Behaviour">
-<table>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-2">
+<table data-tableau="2">
+<caption id="en-tableau-titre-2" class="visuellement-cache">Features (2)</caption>
 <thead>
 <tr>
 <th>Value</th>
@@ -610,41 +1051,42 @@ evaluation with:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>auto</code> (default)</td>
-<td>decimal; scientific for |x| &lt; 1e-3 or |x| ≥ 1e4 (ISO 80000-1: &gt; 4 significant figures)</td>
+<td data-cell="0-0"><code>auto</code> (default)</td>
+<td data-cell="0-1">decimal; scientific for |x| &lt; 1e-3 or |x| ≥ 1e4 (ISO 80000-1: &gt; 4 significant figures)</td>
 </tr>
 <tr>
-<td><code>fixed</code></td>
-<td>always decimal</td>
+<td data-cell="1-0"><code>fixed</code></td>
+<td data-cell="1-1">always decimal</td>
 </tr>
 <tr>
-<td><code>scientific</code></td>
-<td>always scientific</td>
+<td data-cell="2-0"><code>scientific</code></td>
+<td data-cell="2-1">always scientific</td>
 </tr>
 <tr>
-<td><code>engineering</code></td>
-<td>exponent always multiple of 3</td>
+<td data-cell="3-0"><code>engineering</code></td>
+<td data-cell="3-1">exponent always multiple of 3</td>
 </tr>
 <tr>
-<td><code>bin</code></td>
-<td>binary, prefixed <code>0b</code></td>
+<td data-cell="4-0"><code>bin</code></td>
+<td data-cell="4-1">binary, prefixed <code>0b</code></td>
 </tr>
 <tr>
-<td><code>oct</code></td>
-<td>octal, prefixed <code>0o</code></td>
+<td data-cell="5-0"><code>oct</code></td>
+<td data-cell="5-1">octal, prefixed <code>0o</code></td>
 </tr>
 <tr>
-<td><code>hex</code></td>
-<td>hexadecimal, prefixed <code>0x</code></td>
+<td data-cell="6-0"><code>hex</code></td>
+<td data-cell="6-1">hexadecimal, prefixed <code>0x</code></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><strong>Decimal separator</strong></p>
+<p class="intertitre"><strong>Decimal separator</strong></p>
 <p><strong>NNBSP (U+202F, narrow no-break space)</strong> is always used as thousands separator
 per ISO 80000-1.  Only the decimal separator changes:</p>
-<div class="tableau" role="region" tabindex="0" aria-label="`decimal` · Decimal · Example">
-<table>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-3">
+<table data-tableau="3">
+<caption id="en-tableau-titre-3" class="visuellement-cache">Features (3)</caption>
 <thead>
 <tr>
 <th><code>decimal</code></th>
@@ -654,24 +1096,25 @@ per ISO 80000-1.  Only the decimal separator changes:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>point</code> (default)</td>
-<td><code>.</code></td>
-<td><code>1 234 567.89</code></td>
+<td data-cell="0-0"><code>point</code> (default)</td>
+<td data-cell="0-1"><code>.</code></td>
+<td data-cell="0-2"><code>1 234 567.89</code></td>
 </tr>
 <tr>
-<td><code>comma</code></td>
-<td><code>,</code></td>
-<td><code>1 234 567,89</code></td>
+<td data-cell="1-0"><code>comma</code></td>
+<td data-cell="1-1"><code>,</code></td>
+<td data-cell="1-2"><code>1 234 567,89</code></td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>Scientific notation exponents use Unicode superscripts: <code>1.23 × 10⁻⁶</code> (not <code>10^-6</code>).</p>
-<p><strong>Formula rendering</strong></p>
-<p><code>show=&quot;formula&quot;</code> and <code>show=&quot;full&quot;</code> typeset the expression. With <code>output=&quot;katex&quot;</code> (default),
-KaTeX renders it. With <code>output=&quot;text&quot;</code>, a pretty-printer converts it to readable plain text:</p>
-<div class="tableau" role="region" tabindex="0" aria-label="Input · KaTeX · Plain text">
-<table>
+<p class="intertitre"><strong>Formula rendering</strong></p>
+<p><code>show="formula"</code> and <code>show="full"</code> typeset the expression. With <code>output="katex"</code> (default),
+KaTeX renders it. With <code>output="text"</code>, a pretty-printer converts it to readable plain text:</p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-4">
+<table data-tableau="4">
+<caption id="en-tableau-titre-4" class="visuellement-cache">Features (4)</caption>
 <thead>
 <tr>
 <th>Input</th>
@@ -681,64 +1124,65 @@ KaTeX renders it. With <code>output=&quot;text&quot;</code>, a pretty-printer co
 </thead>
 <tbody>
 <tr>
-<td><code>sqrt(x^2+1)</code></td>
-<td><code>\sqrt{x^{2}+1}</code></td>
-<td><code>√(x²+1)</code></td>
+<td data-cell="0-0"><code>sqrt(x^2+1)</code></td>
+<td data-cell="0-1"><code>\sqrt{x^{2}+1}</code></td>
+<td data-cell="0-2"><code>√(x²+1)</code></td>
 </tr>
 <tr>
-<td><code>(a+b)/c</code></td>
-<td><code>\frac{a+b}{c}</code></td>
-<td><code>(a+b)/c</code></td>
+<td data-cell="1-0"><code>(a+b)/c</code></td>
+<td data-cell="1-1"><code>\frac{a+b}{c}</code></td>
+<td data-cell="1-2"><code>(a+b)/c</code></td>
 </tr>
 <tr>
-<td><code>pi * r^2</code></td>
-<td><code>\pi\cdot r^{2}</code></td>
-<td><code>π·r²</code></td>
+<td data-cell="2-0"><code>pi * r^2</code></td>
+<td data-cell="2-1"><code>\pi\cdot r^{2}</code></td>
+<td data-cell="2-2"><code>π·r²</code></td>
 </tr>
 <tr>
-<td><code>factorial(n)</code></td>
-<td><code>n!</code></td>
-<td><code>n!</code></td>
+<td data-cell="3-0"><code>factorial(n)</code></td>
+<td data-cell="3-1"><code>n!</code></td>
+<td data-cell="3-2"><code>n!</code></td>
 </tr>
 <tr>
-<td><code>log10(x)</code></td>
-<td><code>\log_{10}\left(x\right)</code></td>
-<td><code>log₁₀(x)</code></td>
+<td data-cell="4-0"><code>log10(x)</code></td>
+<td data-cell="4-1"><code>\log_{10}\left(x\right)</code></td>
+<td data-cell="4-2"><code>log₁₀(x)</code></td>
 </tr>
 <tr>
-<td><code>pi * 1000000</code></td>
-<td>KaTeX</td>
-<td><code>π · 1 000 000</code></td>
+<td data-cell="5-0"><code>pi * 1000000</code></td>
+<td data-cell="5-1">KaTeX</td>
+<td data-cell="5-2"><code>π · 1 000 000</code></td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="code" role="group" aria-labelledby="code-2-l">
-<div class="code-tete"><span class="code-langue" id="code-2-l">Text</span><button type="button" class="copier" data-copier hidden aria-describedby="code-2-l">Copy</button></div>
-<pre tabindex="0"><code>&lt;$math show=&quot;formula&quot;&gt;(a+b)/c&lt;/$math&gt;
-&lt;$math show=&quot;full&quot; mode=&quot;block&quot;&gt;sqrt(x^2 + 1)&lt;/$math&gt;
-&lt;$math output=&quot;text&quot; show=&quot;formula&quot;&gt;pi * r^2&lt;/$math&gt;</code></pre>
+<div class="code" role="group" aria-labelledby="en-code-2-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-2-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-2-b" data-copier="" hidden aria-labelledby="en-code-2-b code-2-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code>&lt;$math show="formula"&gt;(a+b)/c&lt;/$math&gt;
+&lt;$math show="full" mode="block"&gt;sqrt(x^2 + 1)&lt;/$math&gt;
+&lt;$math output="text" show="formula"&gt;pi * r^2&lt;/$math&gt;</code></pre>
 </div>
 <blockquote>
-<p>When <code>show=&quot;formula&quot;</code>, the expression is not evaluated — <code>notation</code>,
+<p>When <code>show="formula"</code>, the expression is not evaluated — <code>notation</code>,
 <code>precision</code>, <code>calcPrec</code>, and <code>scope</code> are ignored.</p>
 </blockquote>
 <blockquote>
 <p>When the body is a <strong>plain numeric literal</strong> (e.g. <code>42</code>, <code>-3.14</code>),
-<code>show=&quot;formula&quot;</code> and <code>show=&quot;full&quot;</code> automatically degrade to <code>show=&quot;result&quot;</code>
+<code>show="formula"</code> and <code>show="full"</code> automatically degrade to <code>show="result"</code>
 (the formula is the value itself — there is nothing distinct to show).</p>
 </blockquote>
-<p><strong>Performance</strong></p>
+<p class="intertitre"><strong>Performance</strong></p>
 <ul>
 <li>LRU cache (500 entries) — identical expressions across refresh cycles cost nothing</li>
 <li>targeted cache invalidation when a referenced tiddler changes</li>
 <li>early-exit in render — skips re-render when the expression text is unchanged</li>
 </ul>
-<p><strong>Static validation</strong></p>
-<p>Before any evaluation, unknown identifiers are caught with a Levenshtein &quot;did you mean?&quot; suggestion (e.g. <code>sqt</code> → <code>did you mean &quot;sqrt&quot;?</code>). Syntax errors from mathjs are reformatted with position context (<code>Syntax error at position 4, near &quot;)&quot;</code>). All error messages are delayed 200 ms to suppress flicker while typing.</p>
-<h2 id="attributes">Attributes<a class="ancre" href="#attributes"><span class="visuellement-cache">Link to section « Attributes »</span><span aria-hidden="true">#</span></a></h2>
-<div class="tableau" role="region" tabindex="0" aria-label="Attribute · Values · Default · Description">
-<table>
+<p class="intertitre"><strong>Static validation</strong></p>
+<p>Before any evaluation, unknown identifiers are caught with a Levenshtein "did you mean?" suggestion (e.g. <code>sqt</code> → <code>did you mean "sqrt"?</code>). Syntax errors from mathjs are reformatted with position context (<code>Syntax error at position 4, near ")"</code>). All error messages are delayed 200 ms to suppress flicker while typing.</p>
+<h2 id="en-attributes">Attributes<a class="ancre" href="#en-attributes"><span class="visuellement-cache">Link to section « Attributes »</span><span aria-hidden="true">#</span></a></h2>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-5">
+<table data-tableau="5">
+<caption id="en-tableau-titre-5" class="visuellement-cache">Attributes</caption>
 <thead>
 <tr>
 <th>Attribute</th>
@@ -749,64 +1193,68 @@ KaTeX renders it. With <code>output=&quot;text&quot;</code>, a pretty-printer co
 </thead>
 <tbody>
 <tr>
-<td><code>output</code></td>
-<td><code>katex</code> · <code>text</code></td>
-<td><code>katex</code></td>
-<td>Rendering backend — KaTeX or plain text</td>
+<td data-cell="0-0"><code>output</code></td>
+<td data-cell="0-1"><code>katex</code> · <code>text</code></td>
+<td data-cell="0-2"><code>katex</code></td>
+<td data-cell="0-3">Rendering backend — KaTeX or plain text</td>
 </tr>
 <tr>
-<td><code>show</code></td>
-<td><code>result</code> · <code>formula</code> · <code>full</code></td>
-<td><code>result</code></td>
-<td>What to display. <code>formula</code>/<code>full</code> degrade to <code>result</code> when the body is a plain literal.</td>
+<td data-cell="1-0"><code>show</code></td>
+<td data-cell="1-1"><code>result</code> · <code>formula</code> · <code>full</code></td>
+<td data-cell="1-2"><code>result</code></td>
+<td data-cell="1-3">What to display. <code>formula</code>/<code>full</code> degrade to <code>result</code> when the body is a plain literal.</td>
 </tr>
 <tr>
-<td><code>mode</code></td>
-<td><code>inline</code> · <code>block</code></td>
-<td><code>inline</code></td>
-<td>Display mode. KaTeX: render mode. <code>output=&quot;text&quot;</code>: centres result in a block <code>&lt;div&gt;</code>.</td>
+<td data-cell="2-0"><code>mode</code></td>
+<td data-cell="2-1"><code>inline</code> · <code>block</code></td>
+<td data-cell="2-2"><code>inline</code></td>
+<td data-cell="2-3">Display mode. KaTeX: render mode. <code>output="text"</code>: centres result in a block <code>&lt;div&gt;</code>.</td>
 </tr>
 <tr>
-<td><code>decimal</code></td>
-<td><code>point</code> · <code>comma</code></td>
-<td><code>point</code></td>
-<td>Decimal separator — <code>point</code> (1.5) or <code>comma</code> (1,5). Thousands separator is always NNBSP.</td>
+<td data-cell="3-0"><code>decimal</code></td>
+<td data-cell="3-1"><code>point</code> · <code>comma</code></td>
+<td data-cell="3-2"><code>point</code></td>
+<td data-cell="3-3">Decimal separator — <code>point</code> (1.5) or <code>comma</code> (1,5). Thousands separator is always NNBSP.</td>
 </tr>
 <tr>
-<td><code>notation</code></td>
-<td><code>auto</code> · <code>fixed</code> · <code>scientific</code> · <code>engineering</code> · <code>bin</code> · <code>oct</code> · <code>hex</code></td>
-<td><code>auto</code></td>
-<td>Numeric output notation</td>
+<td data-cell="4-0"><code>notation</code></td>
+<td data-cell="4-1"><code>auto</code> · <code></code>… <sup><a href="#note-1" id="note-1-ref" class="note-marque" aria-label="See note 1">1</a></sup></td>
+<td data-cell="4-2"><code>auto</code></td>
+<td data-cell="4-3">Numeric output notation</td>
 </tr>
 <tr>
-<td><code>precision</code></td>
-<td>positive integer</td>
-<td>6</td>
-<td>Display digits — significant digits for <code>auto</code>/<code>scientific</code>/<code>engineering</code>, decimal places after the point for <code>fixed</code>; ignored for <code>bin</code>/<code>oct</code>/<code>hex</code></td>
+<td data-cell="5-0"><code>precision</code></td>
+<td data-cell="5-1">positive integer</td>
+<td data-cell="5-2">6</td>
+<td data-cell="5-3">Display digits — significant digits… <sup><a href="#note-2" id="note-2-ref" class="note-marque" aria-label="See note 2">2</a></sup></td>
 </tr>
 <tr>
-<td><code>calcPrec</code></td>
-<td><code>float</code> · <code>64</code> · <code>128</code> · <code>256</code></td>
-<td><code>float</code></td>
-<td>Arithmetic precision mode — see warning below</td>
+<td data-cell="6-0"><code>calcPrec</code></td>
+<td data-cell="6-1"><code>float</code> · <code>64</code> · <code>128</code> · <code>256</code></td>
+<td data-cell="6-2"><code>float</code></td>
+<td data-cell="6-3">Arithmetic precision mode — see warning below</td>
 </tr>
 <tr>
-<td><code>scope</code></td>
-<td>tiddler title or <code>{a:1, b:2}</code></td>
-<td>—</td>
-<td>Variable scope injected into the expression</td>
+<td data-cell="7-0"><code>scope</code></td>
+<td data-cell="7-1">tiddler title or <code>{a:1, b:2}</code></td>
+<td data-cell="7-2">—</td>
+<td data-cell="7-3">Variable scope injected into the expression</td>
 </tr>
 <tr>
-<td><code>silence</code></td>
-<td><code>yes</code> · <code>no</code></td>
-<td><code>no</code></td>
-<td>Suppress expression error display</td>
+<td data-cell="8-0"><code>silence</code></td>
+<td data-cell="8-1"><code>yes</code> · <code>no</code></td>
+<td data-cell="8-2"><code>no</code></td>
+<td data-cell="8-3">Suppress expression error display</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><strong>When is <code>silence=&quot;yes&quot;</code> useful?</strong></p>
-<p><code>silence=&quot;yes&quot;</code> suppresses errors that come from the <em>expression itself</em>.
+<ol class="notes-tableau">
+<li id="note-1"><a href="#note-1-ref" class="note-marque" aria-label="Back to the table, note 1">1</a> <em><code>fixed</code> · <code>scientific</code> · <code>engineering</code> · <code>bin</code> · <code>oct</code> · <code>hex</code></em></li>
+<li id="note-2"><a href="#note-2-ref" class="note-marque" aria-label="Back to the table, note 2">2</a> <em>for <code>auto</code>/<code>scientific</code>/<code>engineering</code>, decimal places after the point for <code>fixed</code>; ignored for <code>bin</code>/<code>oct</code>/<code>hex</code></em></li>
+</ol>
+<p class="intertitre"><strong>When is <code>silence="yes"</code> useful?</strong></p>
+<p><code>silence="yes"</code> suppresses errors that come from the <em>expression itself</em>.
 Use it when an expression is intentionally incomplete or conditionally invalid:</p>
 <ul>
 <li>The expression depends on a TiddlyWiki variable (<code>&lt;&lt;myVar&gt;&gt;</code>) that is not
@@ -820,96 +1268,97 @@ invalid most of the time.</li>
 <code>silence</code> covers cases where the expression remains invalid even after
 stabilizing — and showing nothing is a better experience than a permanent
 error message.</p>
-<h2 id="usage">Usage<a class="ancre" href="#usage"><span class="visuellement-cache">Link to section « Usage »</span><span aria-hidden="true">#</span></a></h2>
-<p><strong>Basic</strong></p>
-<div class="code" role="group" aria-labelledby="code-3-l">
-<div class="code-tete"><span class="code-langue" id="code-3-l">Text</span><button type="button" class="copier" data-copier hidden aria-describedby="code-3-l">Copy</button></div>
+<h2 id="en-usage">Usage<a class="ancre" href="#en-usage"><span class="visuellement-cache">Link to section « Usage »</span><span aria-hidden="true">#</span></a></h2>
+<p class="intertitre"><strong>Basic</strong></p>
+<div class="code" role="group" aria-labelledby="en-code-3-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-3-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-3-b" data-copier="" hidden aria-labelledby="en-code-3-b code-3-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
 <pre tabindex="0"><code>&lt;$math&gt;1 + 2 * 3&lt;/$math&gt;</code></pre>
 </div>
-<p><strong>Decimal separator</strong></p>
-<div class="code" role="group" aria-labelledby="code-4-l">
-<div class="code-tete"><span class="code-langue" id="code-4-l">Text</span><button type="button" class="copier" data-copier hidden aria-describedby="code-4-l">Copy</button></div>
-<pre tabindex="0"><code>&lt;$math decimal=&quot;comma&quot;&gt;1234567.89&lt;/$math&gt;</code></pre>
+<p class="intertitre"><strong>Decimal separator</strong></p>
+<div class="code" role="group" aria-labelledby="en-code-4-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-4-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-4-b" data-copier="" hidden aria-labelledby="en-code-4-b code-4-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code>&lt;$math decimal="comma"&gt;1234567.89&lt;/$math&gt;</code></pre>
 </div>
-<p><strong>Show modes</strong></p>
-<div class="code" role="group" aria-labelledby="code-5-l">
-<div class="code-tete"><span class="code-langue" id="code-5-l">Text</span><button type="button" class="copier" data-copier hidden aria-describedby="code-5-l">Copy</button></div>
-<pre tabindex="0"><code>&lt;$math show=&quot;result&quot;&gt;sqrt(2)&lt;/$math&gt;
-&lt;$math show=&quot;formula&quot;&gt;sqrt(2)&lt;/$math&gt;
-&lt;$math show=&quot;full&quot; mode=&quot;block&quot;&gt;sqrt(x^2 + 1)&lt;/$math&gt;</code></pre>
+<p class="intertitre"><strong>Show modes</strong></p>
+<div class="code" role="group" aria-labelledby="en-code-5-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-5-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-5-b" data-copier="" hidden aria-labelledby="en-code-5-b code-5-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code>&lt;$math show="result"&gt;sqrt(2)&lt;/$math&gt;
+&lt;$math show="formula"&gt;sqrt(2)&lt;/$math&gt;
+&lt;$math show="full" mode="block"&gt;sqrt(x^2 + 1)&lt;/$math&gt;</code></pre>
 </div>
-<p><strong>Force plain text output</strong></p>
-<div class="code" role="group" aria-labelledby="code-6-l">
-<div class="code-tete"><span class="code-langue" id="code-6-l">Text</span><button type="button" class="copier" data-copier hidden aria-describedby="code-6-l">Copy</button></div>
-<pre tabindex="0"><code>&lt;$math output=&quot;text&quot; show=&quot;formula&quot;&gt;pi * r^2&lt;/$math&gt;</code></pre>
+<p class="intertitre"><strong>Force plain text output</strong></p>
+<div class="code" role="group" aria-labelledby="en-code-6-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-6-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-6-b" data-copier="" hidden aria-labelledby="en-code-6-b code-6-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code>&lt;$math output="text" show="formula"&gt;pi * r^2&lt;/$math&gt;</code></pre>
 </div>
-<p><strong>Notation</strong></p>
-<div class="code" role="group" aria-labelledby="code-7-l">
-<div class="code-tete"><span class="code-langue" id="code-7-l">Text</span><button type="button" class="copier" data-copier hidden aria-describedby="code-7-l">Copy</button></div>
-<pre tabindex="0"><code>&lt;$math notation=&quot;scientific&quot;&gt;0.00000012&lt;/$math&gt;
-&lt;$math notation=&quot;engineering&quot; decimal=&quot;comma&quot;&gt;1234567&lt;/$math&gt;
-&lt;$math notation=&quot;fixed&quot; precision=&quot;2&quot;&gt;3.14159&lt;/$math&gt;
-&lt;$math notation=&quot;bin&quot;&gt;42&lt;/$math&gt;
-&lt;$math notation=&quot;oct&quot;&gt;42&lt;/$math&gt;
-&lt;$math notation=&quot;hex&quot;&gt;255&lt;/$math&gt;</code></pre>
+<p class="intertitre"><strong>Notation</strong></p>
+<div class="code" role="group" aria-labelledby="en-code-7-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-7-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-7-b" data-copier="" hidden aria-labelledby="en-code-7-b code-7-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code>&lt;$math notation="scientific"&gt;0.00000012&lt;/$math&gt;
+&lt;$math notation="engineering" decimal="comma"&gt;1234567&lt;/$math&gt;
+&lt;$math notation="fixed" precision="2"&gt;3.14159&lt;/$math&gt;
+&lt;$math notation="bin"&gt;42&lt;/$math&gt;
+&lt;$math notation="oct"&gt;42&lt;/$math&gt;
+&lt;$math notation="hex"&gt;255&lt;/$math&gt;</code></pre>
 </div>
 <p>For <code>bin</code>, <code>oct</code>, and <code>hex</code>: <code>decimal</code> and <code>precision</code> are ignored. Non-integer values are truncated silently (<code>3.7</code> → <code>3</code>). Unit results produce an error — use <code>number(expr, unit)</code> to extract the numeric value first.</p>
-<p><strong>Silence errors</strong></p>
-<div class="code" role="group" aria-labelledby="code-8-l">
-<div class="code-tete"><span class="code-langue" id="code-8-l">Text</span><button type="button" class="copier" data-copier hidden aria-describedby="code-8-l">Copy</button></div>
-<pre tabindex="0"><code>&lt;$math silence=&quot;yes&quot;&gt;bad expression&lt;/$math&gt;</code></pre>
+<p class="intertitre"><strong>Silence errors</strong></p>
+<div class="code" role="group" aria-labelledby="en-code-8-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-8-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-8-b" data-copier="" hidden aria-labelledby="en-code-8-b code-8-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code>&lt;$math silence="yes"&gt;bad expression&lt;/$math&gt;</code></pre>
 </div>
 <p>Renders nothing on error instead of showing an error message.</p>
-<p><strong>Calculation precision</strong></p>
-<div class="code" role="group" aria-labelledby="code-9-l">
-<div class="code-tete"><span class="code-langue" id="code-9-l">Text</span><button type="button" class="copier" data-copier hidden aria-describedby="code-9-l">Copy</button></div>
-<pre tabindex="0"><code>&lt;$math calcPrec=&quot;64&quot;&gt;1e13 + 1.23456789 - 1e13&lt;/$math&gt;</code></pre>
+<p class="intertitre"><strong>Calculation precision</strong></p>
+<div class="code" role="group" aria-labelledby="en-code-9-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-9-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-9-b" data-copier="" hidden aria-labelledby="en-code-9-b code-9-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code>&lt;$math calcPrec="64"&gt;1e13 + 1.23456789 - 1e13&lt;/$math&gt;</code></pre>
 </div>
-<p>See the <a href="#precision-and-performance">precision and performance</a> section for
+<p>See the <a href="#en-precision-and-performance">precision and performance</a> section for
 when to use each mode.</p>
-<p><strong>Variable scope — <code>scope</code> attribute</strong></p>
-<p><strong>Tiddler mode</strong></p>
-<div class="code" role="group" aria-labelledby="code-10-l">
-<div class="code-tete"><span class="code-langue" id="code-10-l">Text</span><button type="button" class="copier" data-copier hidden aria-describedby="code-10-l">Copy</button></div>
-<pre tabindex="0"><code>&lt;$math scope=&quot;MyVars&quot;&gt;pi * r^2&lt;/$math&gt;</code></pre>
+<p class="intertitre"><strong>Variable scope — <code>scope</code> attribute</strong></p>
+<p class="intertitre"><strong>Tiddler mode</strong></p>
+<div class="code" role="group" aria-labelledby="en-code-10-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-10-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-10-b" data-copier="" hidden aria-labelledby="en-code-10-b code-10-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code>&lt;$math scope="MyVars"&gt;pi * r^2&lt;/$math&gt;</code></pre>
 </div>
 <p><code>MyVars</code> is a tiddler with one <code>name: expression</code> per line, evaluated in order:</p>
-<div class="code" role="group" aria-labelledby="code-11-l">
-<div class="code-tete"><span class="code-langue" id="code-11-l">Text</span><button type="button" class="copier" data-copier hidden aria-describedby="code-11-l">Copy</button></div>
+<div class="code" role="group" aria-labelledby="en-code-11-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-11-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-11-b" data-copier="" hidden aria-labelledby="en-code-11-b code-11-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
 <pre tabindex="0"><code>r: 5
 h: 10
 vol: pi * r^2 * h</code></pre>
 </div>
-<p><strong>Inline mode</strong></p>
-<div class="code" role="group" aria-labelledby="code-12-l">
-<div class="code-tete"><span class="code-langue" id="code-12-l">Text</span><button type="button" class="copier" data-copier hidden aria-describedby="code-12-l">Copy</button></div>
-<pre tabindex="0"><code>&lt;$math scope=&quot;{r: 3, h: 10}&quot;&gt;pi * r^2 * h&lt;/$math&gt;</code></pre>
+<p class="intertitre"><strong>Inline mode</strong></p>
+<div class="code" role="group" aria-labelledby="en-code-12-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-12-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-12-b" data-copier="" hidden aria-labelledby="en-code-12-b code-12-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code>&lt;$math scope="{r: 3, h: 10}"&gt;pi * r^2 * h&lt;/$math&gt;</code></pre>
 </div>
 <p>Key rules:</p>
 <ul>
 <li>valid mathjs identifiers only: <code>[a-zA-Z_$][a-zA-Z0-9_$]*</code></li>
 <li><code>r2</code> ✓ · <code>my_var</code> ✓ · <code>2r</code> ✗ · <code>my-var</code> ✗</li>
-<li>no quotes on keys: <code>{a:1}</code> not <code>{&quot;a&quot;:1}</code></li>
+<li>no quotes on keys: <code>{a:1}</code> not <code>{"a":1}</code></li>
 <li><code>math.unit(5 cm)</code> is auto-quoted — write it without inner quotes</li>
 </ul>
-<p><strong>Units</strong></p>
-<div class="code" role="group" aria-labelledby="code-13-l">
-<div class="code-tete"><span class="code-langue" id="code-13-l">Text</span><button type="button" class="copier" data-copier hidden aria-describedby="code-13-l">Copy</button></div>
+<p class="intertitre"><strong>Units</strong></p>
+<div class="code" role="group" aria-labelledby="en-code-13-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-13-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-13-b" data-copier="" hidden aria-labelledby="en-code-13-b code-13-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
 <pre tabindex="0"><code>&lt;$math&gt;9.81 m/s^2 * 80 kg&lt;/$math&gt;
 &lt;$math&gt;460 V * 20 A * 30 days to kWh&lt;/$math&gt;
 &lt;$math&gt;100 degF to degC&lt;/$math&gt;
 &lt;$math&gt;5 cm + 2 m to inch&lt;/$math&gt;</code></pre>
 </div>
-<p><strong>Scientific notation input</strong></p>
+<p class="intertitre"><strong>Scientific notation input</strong></p>
 <p>Standard <code>5e9</code>, <code>1.5e-3</code>, <code>2.5e+6</code> notation is fully supported.</p>
 <blockquote>
 <p>Do <strong>not</strong> write <code>5 * e9</code> — that means 5 times an undefined symbol <code>e9</code>.</p>
 </blockquote>
-<h2 id="reserved-identifiers">Reserved identifiers<a class="ancre" href="#reserved-identifiers"><span class="visuellement-cache">Link to section « Reserved identifiers »</span><span aria-hidden="true">#</span></a></h2>
+<h2 id="en-reserved-identifiers">Reserved identifiers<a class="ancre" href="#en-reserved-identifiers"><span class="visuellement-cache">Link to section « Reserved identifiers »</span><span aria-hidden="true">#</span></a></h2>
 <p>mathjs pre-defines two single-letter constants that cannot be used as variable
 names without silently overriding them:</p>
-<div class="tableau" role="region" tabindex="0" aria-label="Identifier · mathjs meaning">
-<table>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-6">
+<table data-tableau="6">
+<caption id="en-tableau-titre-6" class="visuellement-cache">Reserved identifiers</caption>
 <thead>
 <tr>
 <th>Identifier</th>
@@ -918,26 +1367,27 @@ names without silently overriding them:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>e</code></td>
-<td>Euler&#39;s number, 2.718281828… (also <code>ℯ</code> U+212F)</td>
+<td data-cell="0-0"><code>e</code></td>
+<td data-cell="0-1">Euler's number, 2.718281828… (also <code>ℯ</code> U+212F)</td>
 </tr>
 <tr>
-<td><code>i</code></td>
-<td>imaginary unit, √−1</td>
+<td data-cell="1-0"><code>i</code></td>
+<td data-cell="1-1">imaginary unit, √−1</td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>Defining <code>e</code> or <code>i</code> in the <code>scope</code> shadows these constants for the entire
 expression.  Use unambiguous names instead: <code>euler</code>, <code>base</code>, <code>idx</code>, <code>imag</code>, etc.</p>
-<h2 id="precision-and-performance">Precision and performance<a class="ancre" href="#precision-and-performance"><span class="visuellement-cache">Link to section « Precision and performance »</span><span aria-hidden="true">#</span></a></h2>
-<p><strong>Default: float</strong></p>
+<h2 id="en-precision-and-performance">Precision and performance<a class="ancre" href="#en-precision-and-performance"><span class="visuellement-cache">Link to section « Precision and performance »</span><span aria-hidden="true">#</span></a></h2>
+<p class="intertitre"><strong>Default: float</strong></p>
 <p>By default the widget uses native IEEE 754 <code>float64</code> — the standard JavaScript
 <code>Number</code> type (~16 significant digits).  The formatter defaults to 6 decimal
 places (<code>precision</code> default), which already suppresses most float artefacts
 visible to humans:</p>
-<div class="tableau" role="region" tabindex="0" aria-label="Expression · Raw float · Displayed (12 dec.)">
-<table>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-7">
+<table data-tableau="7">
+<caption id="en-tableau-titre-7" class="visuellement-cache">Precision and performance</caption>
 <thead>
 <tr>
 <th>Expression</th>
@@ -947,24 +1397,25 @@ visible to humans:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>0.1 + 0.2</code></td>
-<td><code>0.30000000000000004</code></td>
-<td><code>0.3</code> ✅</td>
+<td data-cell="0-0"><code>0.1 + 0.2</code></td>
+<td data-cell="0-1"><code>0.30000000000000004</code></td>
+<td data-cell="0-2"><code>0.3</code> ✅</td>
 </tr>
 <tr>
-<td><code>9.81 * 80</code></td>
-<td><code>784.8000000000001</code></td>
-<td><code>784.8</code> ✅</td>
+<td data-cell="1-0"><code>9.81 * 80</code></td>
+<td data-cell="1-1"><code>784.8000000000001</code></td>
+<td data-cell="1-2"><code>784.8</code> ✅</td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>Use float for the vast majority of expressions.</p>
-<p><strong>When to use BigNumber</strong></p>
+<p class="intertitre"><strong>When to use BigNumber</strong></p>
 <p>Switch to a BigNumber precision mode only when float produces a <strong>visibly
 wrong result</strong> that the default precision cap cannot fix:</p>
-<div class="tableau" role="region" tabindex="0" aria-label="Situation · Example · Float result · BigNumber result">
-<table>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-8">
+<table data-tableau="8">
+<caption id="en-tableau-titre-8" class="visuellement-cache">Precision and performance (2)</caption>
 <thead>
 <tr>
 <th>Situation</th>
@@ -975,29 +1426,30 @@ wrong result</strong> that the default precision cap cannot fix:</p>
 </thead>
 <tbody>
 <tr>
-<td>Catastrophic cancellation</td>
-<td><code>1e13 + 1.23456789 - 1e13</code></td>
-<td><code>1.234375</code> ❌</td>
-<td><code>1.23456789</code> ✅</td>
+<td data-cell="0-0">Catastrophic cancellation</td>
+<td data-cell="0-1"><code>1e13 + 1.23456789 - 1e13</code></td>
+<td data-cell="0-2"><code>1.234375</code> ❌</td>
+<td data-cell="0-3"><code>1.23456789</code> ✅</td>
 </tr>
 <tr>
-<td>Subtraction residual</td>
-<td><code>0.3 - 0.1 - 0.1 - 0.1</code></td>
-<td><code>-2.78e-17</code> ❌</td>
-<td><code>0</code> ✅</td>
+<td data-cell="1-0">Subtraction residual</td>
+<td data-cell="1-1"><code>0.3 - 0.1 - 0.1 - 0.1</code></td>
+<td data-cell="1-2"><code>-2.78e-17</code> ❌</td>
+<td data-cell="1-3"><code>0</code> ✅</td>
 </tr>
 <tr>
-<td>Integer &gt; MAX_SAFE_INTEGER</td>
-<td><code>9007199254740993</code></td>
-<td><code>9007199254740992</code> ❌</td>
-<td><code>9007199254740993</code> ✅</td>
+<td data-cell="2-0">Integer &gt; MAX_SAFE_INTEGER</td>
+<td data-cell="2-1"><code>9007199254740993</code></td>
+<td data-cell="2-2"><code>9007199254740992</code> ❌</td>
+<td data-cell="2-3"><code>9007199254740993</code> ✅</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><strong>Calculation precision modes</strong></p>
-<div class="tableau" role="region" tabindex="0" aria-label="`calcPrec` · Engine · Significant digits · Typical cost vs float">
-<table>
+<p class="intertitre"><strong>Calculation precision modes</strong></p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-9">
+<table data-tableau="9">
+<caption id="en-tableau-titre-9" class="visuellement-cache">Precision and performance (3)</caption>
 <thead>
 <tr>
 <th><code>calcPrec</code></th>
@@ -1008,42 +1460,43 @@ wrong result</strong> that the default precision cap cannot fix:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>float</code> (default)</td>
-<td>IEEE 754</td>
-<td>~16</td>
-<td>1× baseline</td>
+<td data-cell="0-0"><code>float</code> (default)</td>
+<td data-cell="0-1">IEEE 754</td>
+<td data-cell="0-2">~16</td>
+<td data-cell="0-3">1× baseline</td>
 </tr>
 <tr>
-<td><code>64</code></td>
-<td>BigNumber</td>
-<td>64</td>
-<td>~3–4× slower</td>
+<td data-cell="1-0"><code>64</code></td>
+<td data-cell="1-1">BigNumber</td>
+<td data-cell="1-2">64</td>
+<td data-cell="1-3">~3–4× slower</td>
 </tr>
 <tr>
-<td><code>128</code></td>
-<td>BigNumber</td>
-<td>128</td>
-<td>~5–6× slower</td>
+<td data-cell="2-0"><code>128</code></td>
+<td data-cell="2-1">BigNumber</td>
+<td data-cell="2-2">128</td>
+<td data-cell="2-3">~5–6× slower</td>
 </tr>
 <tr>
-<td><code>256</code></td>
-<td>BigNumber</td>
-<td>256</td>
-<td>~8–10× slower</td>
+<td data-cell="3-0"><code>256</code></td>
+<td data-cell="3-1">BigNumber</td>
+<td data-cell="3-2">256</td>
+<td data-cell="3-3">~8–10× slower</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><strong>Display vs internal precision</strong></p>
+<p class="intertitre"><strong>Display vs internal precision</strong></p>
 <p><code>calcPrec</code> controls internal accuracy. <code>precision</code> controls visible digits.
 Raising <code>calcPrec</code> does <strong>not</strong> produce more visible digits — BigNumber only
 reduces rounding errors in intermediate steps.</p>
 <blockquote>
-<p><strong>Note on BigNumber digit counts vs bits:</strong><br><code>calcPrec=&quot;64&quot;</code> means 64 <em>decimal significant digits</em> (~213 bits), not 64 bits.<br><code>calcPrec=&quot;128&quot;</code> is ~425 bits. Do not confuse with IEEE 754 bit widths.</p>
+<p><strong>Note on BigNumber digit counts vs bits:</strong><br><code>calcPrec="64"</code> means 64 <em>decimal significant digits</em> (~213 bits), not 64 bits.<br><code>calcPrec="128"</code> is ~425 bits. Do not confuse with IEEE 754 bit widths.</p>
 </blockquote>
-<p><strong>Display precision defaults</strong></p>
-<div class="tableau" role="region" tabindex="0" aria-label="Notation · Plugin default · Typical range in practice">
-<table>
+<p class="intertitre"><strong>Display precision defaults</strong></p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-10">
+<table data-tableau="10">
+<caption id="en-tableau-titre-10" class="visuellement-cache">Precision and performance (4)</caption>
 <thead>
 <tr>
 <th>Notation</th>
@@ -1053,36 +1506,37 @@ reduces rounding errors in intermediate steps.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>auto</code></td>
-<td>6 sig. digits</td>
-<td>—</td>
+<td data-cell="0-0"><code>auto</code></td>
+<td data-cell="0-1">6 sig. digits</td>
+<td data-cell="0-2">—</td>
 </tr>
 <tr>
-<td><code>fixed</code></td>
-<td>6 decimal places</td>
-<td>2–4 (general public) · 6–15 (technical)</td>
+<td data-cell="1-0"><code>fixed</code></td>
+<td data-cell="1-1">6 decimal places</td>
+<td data-cell="1-2">2–4 (general public) · 6–15 (technical)</td>
 </tr>
 <tr>
-<td><code>scientific</code></td>
-<td>6 sig. digits</td>
-<td>3–5 (publications) · 6–8 (advanced scientific work)</td>
+<td data-cell="2-0"><code>scientific</code></td>
+<td data-cell="2-1">6 sig. digits</td>
+<td data-cell="2-2">3–5 (publications) · 6–8 (advanced scientific work)</td>
 </tr>
 <tr>
-<td><code>engineering</code></td>
-<td>6 sig. digits</td>
-<td>3–4 (physical components rarely need more)</td>
+<td data-cell="3-0"><code>engineering</code></td>
+<td data-cell="3-1">6 sig. digits</td>
+<td data-cell="3-2">3–4 (physical components rarely need more)</td>
 </tr>
 <tr>
-<td><code>bin</code> · <code>oct</code> · <code>hex</code></td>
-<td>—</td>
-<td><code>precision</code> ignored — math.js emits the exact digit count</td>
+<td data-cell="4-0"><code>bin</code> · <code>oct</code> · <code>hex</code></td>
+<td data-cell="4-1">—</td>
+<td data-cell="4-2"><code>precision</code> ignored — math.js emits the exact digit count</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><strong>Performance thresholds (benchmarked on V8/Node.js)</strong></p>
-<div class="tableau" role="region" tabindex="0" aria-label="`calcPrec` · µs/eval (arithmetic) · µs/eval (`sin`/`cos`) · Widgets before jank">
-<table>
+<p class="intertitre"><strong>Performance thresholds (benchmarked on V8/Node.js)</strong></p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-11">
+<table data-tableau="11">
+<caption id="en-tableau-titre-11" class="visuellement-cache">Precision and performance (5)</caption>
 <thead>
 <tr>
 <th><code>calcPrec</code></th>
@@ -1093,44 +1547,44 @@ reduces rounding errors in intermediate steps.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>float</code></td>
-<td>~13 µs</td>
-<td>~14 µs</td>
-<td>&gt;1000 ✅</td>
+<td data-cell="0-0"><code>float</code></td>
+<td data-cell="0-1">~13 µs</td>
+<td data-cell="0-2">~14 µs</td>
+<td data-cell="0-3">&gt;1000 ✅</td>
 </tr>
 <tr>
-<td><code>64</code></td>
-<td>~66 µs</td>
-<td>~925 µs</td>
-<td>~240 (arith.) / ~17 (trig)</td>
+<td data-cell="1-0"><code>64</code></td>
+<td data-cell="1-1">~66 µs</td>
+<td data-cell="1-2">~925 µs</td>
+<td data-cell="1-3">~240 (arith.) / ~17 (trig)</td>
 </tr>
 <tr>
-<td><code>128</code></td>
-<td>~169 µs</td>
-<td>~1 957 µs</td>
-<td>~94 (arith.) / ~8 (trig)</td>
+<td data-cell="2-0"><code>128</code></td>
+<td data-cell="2-1">~169 µs</td>
+<td data-cell="2-2">~1 957 µs</td>
+<td data-cell="2-3">~94 (arith.) / ~8 (trig)</td>
 </tr>
 <tr>
-<td><code>256</code></td>
-<td>~89 µs</td>
-<td>~5 346 µs</td>
-<td>~180 (arith.) / ~3 (trig)</td>
+<td data-cell="3-0"><code>256</code></td>
+<td data-cell="3-1">~89 µs</td>
+<td data-cell="3-2">~5 346 µs</td>
+<td data-cell="3-3">~180 (arith.) / ~3 (trig)</td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>The LRU cache means these costs apply only on first evaluation per unique
 expression per tiddler change.</p>
-<p><strong>Hard limit: trig functions at high precision</strong></p>
+<p class="intertitre"><strong>Hard limit: trig functions at high precision</strong></p>
 <p><code>sin</code>, <code>cos</code>, <code>tan</code>, <code>asin</code>, <code>acos</code>, <code>atan</code>, <code>sinh</code>, <code>cosh</code> are computed by
 decimal.js internally.  They throw <code>[DecimalError] Precision limit exceeded</code> at
 precision <strong>≥ 510</strong>.  The widget caps BigNumber options at 256, which is safely
 within this limit.</p>
-<h2 id="installation">Installation<a class="ancre" href="#installation"><span class="visuellement-cache">Link to section « Installation »</span><span aria-hidden="true">#</span></a></h2>
-<p><strong>Live demo</strong>: <a href="https://nikorion.github.io/TW-Math/" class="externe" rel="noopener">https://nikorion.github.io/TW-Math/</a> — try the plugin before installing it.</p>
+<h2 id="en-installation">Installation<a class="ancre" href="#en-installation"><span class="visuellement-cache">Link to section « Installation »</span><span aria-hidden="true">#</span></a></h2>
+<p><strong>Live demo</strong>: <a href="https://nikorion.github.io/TW-Math/" class="externe avec-fin" rel="noopener"><span class="mot-fin">https://nikorion.github.io/TW-Math/</span></a> — try the plugin before installing it.</p>
 <p><strong>From the nikorion plugin library</strong> (TiddlyWiki then offers each new version as an update):</p>
 <ol>
-<li>On <a href="https://nikorion.github.io/TW-Plugin-Library/" class="externe" rel="noopener">nikorion.github.io/TW-Plugin-Library</a>, drag the <strong>nikorion plugin library</strong> button onto your wiki (once per wiki).</li>
+<li>On <a href="https://nikorion.github.io/TW-Plugin-Library/" class="externe avec-fin" rel="noopener"><span class="mot-fin">nikorion.github.io/TW-Plugin-Library</span></a>, drag the <strong>nikorion plugin library</strong> button onto your wiki (once per wiki).</li>
 <li>Open <em>Control Panel → Plugins → Get more plugins → Open plugin library</em>, choose the nikorion tab and install <strong>Math</strong>.</li>
 </ol>
 <p><strong>By hand</strong>: download <a href="https://nikorion.github.io/TW-Math/TW-Math-Plugin.json" class="externe" rel="noopener"><code>TW-Math-Plugin.json</code></a> and drag it onto your wiki.</p>
@@ -1138,38 +1592,38 @@ within this limit.</p>
 <blockquote>
 <p>KaTeX (<code>$:/plugins/tiddlywiki/katex</code>) is optional — the widget falls back to plain text automatically if absent.</p>
 </blockquote>
-<h2 id="links">Links<a class="ancre" href="#links"><span class="visuellement-cache">Link to section « Links »</span><span aria-hidden="true">#</span></a></h2>
+<h2 id="en-links">Links<a class="ancre" href="#en-links"><span class="visuellement-cache">Link to section « Links »</span><span aria-hidden="true">#</span></a></h2>
 <ul>
-<li>GitHub: <a href="https://github.com/nikorion/TW-Math" class="externe" rel="noopener">https://github.com/nikorion/TW-Math</a></li>
+<li>GitHub: <a href="https://github.com/nikorion/TW-Math" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">https://github.com/nikorion/TW-Math</span></span></a></li>
 <li>Live demo: soon</li>
 </ul>
-<h2 id="technical-notes">Technical notes<a class="ancre" href="#technical-notes"><span class="visuellement-cache">Link to section « Technical notes »</span><span aria-hidden="true">#</span></a></h2>
+<h2 id="en-technical-notes">Technical notes<a class="ancre" href="#en-technical-notes"><span class="visuellement-cache">Link to section « Technical notes »</span><span aria-hidden="true">#</span></a></h2>
 <ul>
-<li>Built on <a href="https://mathjs.org/" class="externe" rel="noopener">Math.js</a> — float or BigNumber instance depending on <code>calcPrec</code></li>
+<li>Built on <a href="https://mathjs.org/" class="externe avec-fin" rel="noopener"><span class="mot-fin">Math.js</span></a> — float or BigNumber instance depending on <code>calcPrec</code></li>
 <li>Uses TiddlyWiki widget lifecycle (<code>render</code> / <code>refresh</code>)</li>
 <li>No runtime dependencies beyond Math.js (KaTeX is optional)</li>
 <li>Designed for single-file wikis</li>
 <li>Cache key: <code>[tiddler-title, normalized-expr, calcPrec, scope-attr]</code></li>
 </ul>
-<h2 id="limitations">Limitations<a class="ancre" href="#limitations"><span class="visuellement-cache">Link to section « Limitations »</span><span aria-hidden="true">#</span></a></h2>
+<h2 id="en-limitations">Limitations<a class="ancre" href="#en-limitations"><span class="visuellement-cache">Link to section « Limitations »</span><span aria-hidden="true">#</span></a></h2>
 <ul>
 <li>Not a spreadsheet — no dependency graph between tiddlers</li>
 <li>No reactive variable propagation across widgets</li>
 <li>Sandbox is heuristic, not a secure VM</li>
 <li>KaTeX output covers common cases; advanced LaTeX (<code>\color</code>, <code>\align</code>, <code>\underbrace</code>) requires writing raw LaTeX via <code>&lt;$katex /&gt;</code></li>
 </ul>
-<h2 id="roadmap">Roadmap<a class="ancre" href="#roadmap"><span class="visuellement-cache">Link to section « Roadmap »</span><span aria-hidden="true">#</span></a></h2>
+<h2 id="en-roadmap">Roadmap<a class="ancre" href="#en-roadmap"><span class="visuellement-cache">Link to section « Roadmap »</span><span aria-hidden="true">#</span></a></h2>
 <ul>
 <li>improved unit formatting</li>
 <li>LaTeX source output mode</li>
 <li>stricter sandbox</li>
 <li>performance profiling tools</li>
 </ul>
-<h2 id="version-history">Version history<a class="ancre" href="#version-history"><span class="visuellement-cache">Link to section « Version history »</span><span aria-hidden="true">#</span></a></h2>
-<p><strong>v0.5.0 (2026-07-02)</strong></p>
+<h2 id="en-version-history">Version history<a class="ancre" href="#en-version-history"><span class="visuellement-cache">Link to section « Version history »</span><span aria-hidden="true">#</span></a></h2>
+<p class="intertitre"><strong>v0.5.0 (2026-07-02)</strong></p>
 <p><strong>Breaking change:</strong> the widget is now <code>&lt;$math&gt;</code> instead of <code>&lt;$calc&gt;</code>. Update
 all wikitext using the plugin.</p>
-<p><strong>v0.4.0 (2026-06-15)</strong></p>
+<p class="intertitre"><strong>v0.4.0 (2026-06-15)</strong></p>
 <p><code>output=text</code> quality pass.  All modes now use NNBSP (U+202F) as thousands
 separator (EN previously used commas — non-standard).  Scientific notation
 exponents now render as Unicode superscripts (<code>10⁻⁶</code> instead of <code>10^-6</code>).
@@ -1179,7 +1633,7 @@ expression body is a plain numeric literal, <code>show=formula</code> / <code>sh
 degrade to <code>show=result</code> automatically.  <code>mode=block</code> is now honoured for
 <code>output=text</code> (previously ignored) — the result is wrapped in a centred block
 <code>&lt;div&gt;</code>.</p>
-<p><strong>v0.3.0 (2026-06-13)</strong></p>
+<p class="intertitre"><strong>v0.3.0 (2026-06-13)</strong></p>
 <p>New <code>output</code> attribute (<code>katex</code> default / <code>text</code>). KaTeX is now opt-out rather
 than opt-in: active by default when the plugin is installed, graceful
 pretty-printed plain-text fallback otherwise. Plain text mode uses a new
@@ -1188,46 +1642,838 @@ pretty-printer (<code>prettyprint.js</code>) for formula rendering (π, ·, supe
 producing an error. Temperatures render with <code>°C</code> / <code>°F</code> symbols.
 Integer-base notation (<code>bin</code>/<code>oct</code>/<code>hex</code>) now truncates non-integer values
 correctly. EN-style comma accepted as thousands separator on input (<code>1,000,000</code>).</p>
-<p><strong>v0.2.0 (2026-06-12)</strong></p>
+<p class="intertitre"><strong>v0.2.0 (2026-06-12)</strong></p>
 <p>Simplified API: <code>show</code> and <code>mode</code> replace <code>render</code>; input is now EN-only; all
-output passes through KaTeX (with plain-text fallback). New <code>show=&quot;full&quot;</code> mode
+output passes through KaTeX (with plain-text fallback). New <code>show="full"</code> mode
 renders formula and result together. <code>notation</code> replaces <code>scientific</code> (and gains
-<code>&quot;bin&quot;</code>, <code>&quot;oct&quot;</code>, <code>&quot;hex&quot;</code> for integer-base output). <code>scope</code> replaces <code>data</code>.
+<code>"bin"</code>, <code>"oct"</code>, <code>"hex"</code> for integer-base output). <code>scope</code> replaces <code>data</code>.
 <code>calcPrec</code> replaces <code>precision</code> for calculation precision; <code>precision</code> is now
 the display digit count.</p>
-<p><strong>v0.1.0 (2026-06-06)</strong></p>
+<p class="intertitre"><strong>v0.1.0 (2026-06-06)</strong></p>
 <p>Initial public release.  Establishes the plugin structure and evaluation
 pipeline.  All features are experimental and subject to breaking changes.</p>
-<h2 id="credits">Credits<a class="ancre" href="#credits"><span class="visuellement-cache">Link to section « Credits »</span><span aria-hidden="true">#</span></a></h2>
-<p>Inspired by the original <a href="https://github.com/mklauber/tiddly-mathjs" class="externe" rel="noopener">tiddly-mathjs</a>
+<h2 id="en-credits">Credits<a class="ancre" href="#en-credits"><span class="visuellement-cache">Link to section « Credits »</span><span aria-hidden="true">#</span></a></h2>
+<p>Inspired by the original <a href="https://github.com/mklauber/tiddly-mathjs" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">tiddly-mathjs</span></span></a>
 by mklauber.  The TiddlyWiki integration patterns and overall structure derive
 from that work.</p>
-<p>Mathematical evaluation by <a href="https://github.com/josdejong/mathjs" class="externe" rel="noopener">Math.js</a>,
+<p>Mathematical evaluation by <a href="https://github.com/josdejong/mathjs" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">Math.js</span></span></a>,
 created by Jos de Jong and the Math.js community.</p>
-<p>Icon from <a href="https://www.svgrepo.com/svg/260088/calculator" class="externe" rel="noopener">SVG Repo</a> —
+<p>Icon from <a href="https://www.svgrepo.com/svg/260088/calculator" class="externe avec-fin" rel="noopener">SVG <span class="mot-fin">Repo</span></a> —
 see SVG Repo terms of use.</p>
 <p>Developed with assistance from OpenAI ChatGPT and Anthropic Claude for code
 review, refactoring, and documentation.</p>
-<h2 id="development">Development<a class="ancre" href="#development"><span class="visuellement-cache">Link to section « Development »</span><span aria-hidden="true">#</span></a></h2>
-<p>Clone <a href="https://github.com/nikorion/tw-dev" class="externe" rel="noopener">tw-dev</a> next to this repository: <code>pnpm dev</code> runs it, and it links by itself the nikorion plugins the dev wiki loads — from clones sitting next to this one (<code>../TW-Math</code>…), so your edits to them are live, otherwise from a read-only copy it fetches from GitHub. No symlink, no <code>TIDDLYWIKI_PLUGIN_PATH</code>, no admin rights. <code>pnpm build</code> alone still needs <code>TIDDLYWIKI_PLUGIN_PATH</code>: point it to <code>../tw-dev/.state/TW-Math/plugins</code>, created by <code>pnpm dev</code>.</p>
-<div class="code" role="group" aria-labelledby="code-14-l">
-<div class="code-tete"><span class="code-langue" id="code-14-l">Shell</span><button type="button" class="copier" data-copier hidden aria-describedby="code-14-l">Copy</button></div>
-<pre tabindex="0"><code class="hljs language-sh">pnpm install
-pnpm dev     <span class="hljs-comment"># dev wiki + hot reload; the URL (random free port) is printed on start</span>
-pnpm build   <span class="hljs-comment"># dist/TW-Math-Plugin.json + docs/ (demo wiki, published by CI)</span></code></pre>
+<h2 id="en-development">Development<a class="ancre" href="#en-development"><span class="visuellement-cache">Link to section « Development »</span><span aria-hidden="true">#</span></a></h2>
+<p>Clone <a href="https://github.com/nikorion/tw-dev" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">tw-dev</span></span></a> next to this repository: <code>pnpm dev</code> runs it, and it links by itself the nikorion plugins the dev wiki loads — from clones sitting next to this one (<code>../TW-Math</code>…), so your edits to them are live, otherwise from a read-only copy it fetches from GitHub. No symlink, no <code>TIDDLYWIKI_PLUGIN_PATH</code>, no admin rights. <code>pnpm build</code> alone still needs <code>TIDDLYWIKI_PLUGIN_PATH</code>: point it to <code>../tw-dev/.state/TW-Math/plugins</code>, created by <code>pnpm dev</code>.</p>
+<div class="code" role="group" aria-labelledby="en-code-14-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-14-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Terminal</span></span><button type="button" class="copier" id="en-code-14-b" data-copier="" hidden aria-labelledby="en-code-14-b code-14-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code class="hljs language-sh"><span class="hljs-commande">pnpm</span> install
+<span class="hljs-commande">pnpm</span> dev     <span class="hljs-comment"># dev wiki + hot reload; the URL (random free port) is printed on start</span>
+<span class="hljs-commande">pnpm</span> build   <span class="hljs-comment"># dist/TW-Math-Plugin.json + docs/ (demo wiki, published by CI)</span></code></pre>
 </div>
-<h2 id="license">License<a class="ancre" href="#license"><span class="visuellement-cache">Link to section « License »</span><span aria-hidden="true">#</span></a></h2>
+<h3 id="en-updating-mathjs">Updating Math.js<a class="ancre" href="#en-updating-mathjs"><span class="visuellement-cache">Link to section « Updating Math.js »</span><span aria-hidden="true">#</span></a></h3>
+<p><code>src/math/modules/math.min.js</code> is a vendored, committed copy of Math.js's prebuilt browser bundle: <code>pnpm dev</code> and <code>pnpm build</code> never rebuild it. To pick up a new Math.js release:</p>
+<div class="code" role="group" aria-labelledby="en-code-15-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-15-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Terminal</span></span><button type="button" class="copier" id="en-code-15-b" data-copier="" hidden aria-labelledby="en-code-15-b code-15-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code class="hljs language-sh"><span class="hljs-commande">pnpm</span> update:mathjs</code></pre>
+</div>
+<p>This chains three steps. <code>pnpm update mathjs --latest</code> bumps the <code>mathjs</code> dev dependency. <code>pnpm vendor:mathjs</code> then copies <code>node_modules/mathjs/lib/browser/math.js</code> into <code>math.min.js</code>, with the TiddlyWiki module header on top and the licence banners inlined, and updates the Math.js version line of both <code>licence.tid</code> files. Finally, <code>pnpm build</code> checks that the plugin still builds. The vendoring script stops with an error if the shape of the bundle changes, so a new release is never vendored blindly. Check the widget in the dev wiki afterwards.</p>
+<h2 id="en-license">License<a class="ancre" href="#en-license"><span class="visuellement-cache">Link to section « License »</span><span aria-hidden="true">#</span></a></h2>
 <p>MIT License — see <code>LICENSE</code><br>Includes Math.js (Apache 2.0)</p>
 </article>
 </main>
 </div>
 <footer class="pied">
 <div class="grille">
-<p>Page generated from <code>README.md</code> · <time datetime="2026-10-19">October 19, 2026</time> · <a href="#contenu">Back to top</a></p>
+<p>Page generated from <code>README.md</code> · <time datetime="2026-12-04">December 4, 2026</time> · <a href="#en-contenu">Back to top</a></p>
+<ul class="normes" aria-label="Standards and conventions followed"><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a1.8 1.8 0 1 0 0-.01M5 8.5l7 1.5 7-1.5M12 10v4.5M9 20l3-5.5 3 5.5"></path></svg><span class="norme-libelle">WCAG 2.2 AA: no violation detected by axe-core (automated check, not exhaustive)</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"></path></svg><span class="norme-libelle">Valid HTML: html-validate, recommended rules, 0 errors</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4-2.6M22 8.8a15 15 0 0 0-8-3.7M5 12.9a10 10 0 0 1 3.5-2M19 12.9a10 10 0 0 0-3.5-2M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"></path></svg><span class="norme-libelle">Offline, no trackers: system fonts, no external script or stylesheet</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg><span class="norme-libelle">Full keyboard support: skip link, contents (Alt+S, arrows), every control reachable</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 9v6M14 9v6"></path></svg><span class="norme-libelle">Reduced motion honoured: animations off when the system asks for it</span></li></ul>
 </div>
-</footer>
+</footer></div>
+<div class="lang-page" lang="fr" data-lang="fr" data-titre="🧮 TiddlyWiki Math.js Widget" data-description="Ce projet est en développement actif et n'est pas prêt pour la production.Attendez-vous à des changements incompatibles, à un comportement instable et à des…" hidden><header class="entete">
+<div class="aurore" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="grille">
+<div class="entete-texte">
+<h1><span aria-hidden="true">🧮</span> TiddlyWiki Math.js Widget</h1>
+<div class="chapo">
+<p>Ce projet est en développement actif et n'est pas prêt pour la production.<br>Attendez-vous à des changements incompatibles, à un comportement instable et à des ajustements continus de l'API.</p>
+</div>
+<p class="badges"><img src="https://img.shields.io/badge/status-experimental-orange" alt="Status" loading="lazy" decoding="async"></p>
+</div>
+</div>
+</header>
+<div class="grille corps">
+<nav class="sommaire" aria-labelledby="fr-sommaire-titre">
+<h2 id="fr-sommaire-titre">Sommaire</h2>
+<ol><li><a href="#fr-présentation">Présentation</a></li><li><a href="#fr-fonctionnalités">Fonctionnalités</a></li><li><a href="#fr-attributs">Attributs</a></li><li><a href="#fr-utilisation">Utilisation</a></li><li><a href="#fr-identifiants-réservés">Identifiants réservés</a></li><li><a href="#fr-précision-et-performances">Précision et performances</a></li><li><a href="#fr-installation">Installation</a></li><li><a href="#fr-liens">Liens</a></li><li><a href="#fr-notes-techniques">Notes techniques</a></li><li><a href="#fr-limites">Limites</a></li><li><a href="#fr-feuille-de-route">Feuille de route</a></li><li><a href="#fr-historique-des-versions">Historique des versions</a></li><li><a href="#fr-crédits">Crédits</a></li><li><a href="#fr-développement">Développement</a><details name="sommaire-groupe-fr"><summary aria-label="Sous-sections de Développement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></summary><ol><li><a href="#fr-mettre-à-jour-mathjs">Mettre à jour Math.js</a></li></ol></details></li><li><a href="#fr-licence">Licence</a></li></ol>
+</nav>
+<main id="fr-contenu" tabindex="-1">
+<article class="prose">
+<h2 id="fr-présentation">Présentation<a class="ancre" href="#fr-présentation"><span class="visuellement-cache">Lien vers la section « Présentation »</span><span aria-hidden="true">#</span></a></h2>
+<p>Un widget TiddlyWiki léger qui intègre Math.js pour évaluer des expressions
+en ligne, avec :</p>
+<ul>
+<li>un séparateur décimal configurable (<code>point</code> ou <code>comma</code>)</li>
+<li>une saisie en notation anglaise : point décimal, séparateurs de milliers (espace ou virgule anglaise), notation scientifique</li>
+<li>une précision numérique configurable (float ou BigNumber)</li>
+<li>un résultat qui tient compte des unités, avec simplification automatique</li>
+<li>un cache LRU pour les performances</li>
+<li>une validation statique des expressions avec des messages d'erreur explicites</li>
+<li>un rendu KaTeX par défaut quand le plugin est installé ; repli en douceur sur du texte brut</li>
+</ul>
+<h2 id="fr-fonctionnalités">Fonctionnalités<a class="ancre" href="#fr-fonctionnalités"><span class="visuellement-cache">Lien vers la section « Fonctionnalités »</span><span aria-hidden="true">#</span></a></h2>
+<p class="intertitre"><strong>Moteur Math.js</strong></p>
+<ul>
+<li>arithmétique et algèbre</li>
+<li>fonctions : <code>sin</code>, <code>cos</code>, <code>sqrt</code>, <code>log</code>, <code>factorial</code>, <code>gcd</code>, et <a href="https://mathjs.org/docs/reference/functions.html" class="externe avec-fin" rel="noopener">toutes les <span class="mot-fin">autres</span></a></li>
+<li>unités avec simplification automatique et conversion explicite par <code>to</code></li>
+<li>nombres complexes (<code>2 + 3i</code>, <code>sqrt(-1)</code> → affichés normalement)</li>
+</ul>
+<p class="intertitre"><strong>Opérateurs et symboles Unicode</strong></p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-12">
+<table data-tableau="12">
+<caption id="fr-tableau-titre-12" class="visuellement-cache">Fonctionnalités</caption>
+<thead>
+<tr>
+<th>Symbole</th>
+<th>Signification</th>
+<th>Normalisé en</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-cell="0-0"><code>×</code> (U+00D7)</td>
+<td data-cell="0-1">multiplication</td>
+<td data-cell="0-2"><code>*</code></td>
+</tr>
+<tr>
+<td data-cell="1-0"><code>·</code> (U+00B7)</td>
+<td data-cell="1-1">point médian</td>
+<td data-cell="1-2"><code>*</code></td>
+</tr>
+<tr>
+<td data-cell="2-0"><code>÷</code> (U+00F7)</td>
+<td data-cell="2-1">division</td>
+<td data-cell="2-2"><code>/</code></td>
+</tr>
+<tr>
+<td data-cell="3-0"><code>−</code> (U+2212)</td>
+<td data-cell="3-1">signe moins</td>
+<td data-cell="3-2"><code>-</code></td>
+</tr>
+<tr>
+<td data-cell="4-0"><code>–</code> (U+2013)</td>
+<td data-cell="4-1">tiret demi-cadratin</td>
+<td data-cell="4-2"><code>-</code></td>
+</tr>
+<tr>
+<td data-cell="5-0"><code>°</code> (U+00B0)</td>
+<td data-cell="5-1">degré</td>
+<td data-cell="5-2"><code> deg</code></td>
+</tr>
+<tr>
+<td data-cell="6-0"><code>√x</code></td>
+<td data-cell="6-1">racine carrée</td>
+<td data-cell="6-2"><code>sqrt(x)</code></td>
+</tr>
+<tr>
+<td data-cell="7-0"><code>∛x</code></td>
+<td data-cell="7-1">racine cubique</td>
+<td data-cell="7-2"><code>cbrt(x)</code></td>
+</tr>
+<tr>
+<td data-cell="8-0"><code>π</code></td>
+<td data-cell="8-1">pi</td>
+<td data-cell="8-2"><code>pi</code></td>
+</tr>
+<tr>
+<td data-cell="9-0"><code>τ</code></td>
+<td data-cell="9-1">tau = 2π</td>
+<td data-cell="9-2"><code>(2*pi)</code></td>
+</tr>
+<tr>
+<td data-cell="10-0"><code>∞</code></td>
+<td data-cell="10-1">infini</td>
+<td data-cell="10-2"><code>Infinity</code></td>
+</tr>
+<tr>
+<td data-cell="11-0"><code>ℯ</code> (U+212F)</td>
+<td data-cell="11-1">nombre d'Euler</td>
+<td data-cell="11-2"><code>e</code></td>
+</tr>
+<tr>
+<td data-cell="12-0"><code>‐</code> (U+2010)</td>
+<td data-cell="12-1">trait d'union</td>
+<td data-cell="12-2"><code>-</code></td>
+</tr>
+<tr>
+<td data-cell="13-0"><code>x⁰</code>–<code>x⁹</code></td>
+<td data-cell="13-1">chiffres en exposant (0–9)</td>
+<td data-cell="13-2"><code>x^0</code>–<code>x^9</code></td>
+</tr>
+<tr>
+<td data-cell="14-0"><code>½</code> <code>¼</code> <code>¾</code> …</td>
+<td data-cell="14-1">fractions usuelles (½ ⅓ ⅔ ¼ ¾ ⅕–⅘ ⅙ ⅚ ⅛–⅞)</td>
+<td data-cell="14-2"><code>(1/2)</code> etc.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="intertitre"><strong>Modes de notation</strong></p>
+<div class="code" role="group" aria-labelledby="fr-code-1-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-1-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-1-b" data-copier="" hidden aria-labelledby="fr-code-1-b code-1-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code>&lt;$math notation="auto"&gt;0.00000012&lt;/$math&gt;       &lt;!-- passe en scientifique --&gt;
+&lt;$math notation="fixed" precision="2"&gt;3.14&lt;/$math&gt;
+&lt;$math notation="bin"&gt;42&lt;/$math&gt;                &lt;!-- 0b101010 --&gt;
+&lt;$math notation="hex"&gt;255&lt;/$math&gt;               &lt;!-- 0xff --&gt;</code></pre>
+</div>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-13">
+<table data-tableau="13">
+<caption id="fr-tableau-titre-13" class="visuellement-cache">Fonctionnalités (2)</caption>
+<thead>
+<tr>
+<th>Valeur</th>
+<th>Comportement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-cell="0-0"><code>auto</code> (défaut)</td>
+<td data-cell="0-1">décimal ; scientifique pour |x| &lt; 1e-3 ou |x| ≥ 1e4 (ISO 80000-1 : &gt; 4 chiffres significatifs)</td>
+</tr>
+<tr>
+<td data-cell="1-0"><code>fixed</code></td>
+<td data-cell="1-1">toujours décimal</td>
+</tr>
+<tr>
+<td data-cell="2-0"><code>scientific</code></td>
+<td data-cell="2-1">toujours scientifique</td>
+</tr>
+<tr>
+<td data-cell="3-0"><code>engineering</code></td>
+<td data-cell="3-1">exposant toujours multiple de 3</td>
+</tr>
+<tr>
+<td data-cell="4-0"><code>bin</code></td>
+<td data-cell="4-1">binaire, préfixé <code>0b</code></td>
+</tr>
+<tr>
+<td data-cell="5-0"><code>oct</code></td>
+<td data-cell="5-1">octal, préfixé <code>0o</code></td>
+</tr>
+<tr>
+<td data-cell="6-0"><code>hex</code></td>
+<td data-cell="6-1">hexadécimal, préfixé <code>0x</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="intertitre"><strong>Séparateur décimal</strong></p>
+<p>L'<strong>espace fine insécable (U+202F, NNBSP)</strong> sert toujours de séparateur de milliers,
+conformément à l'ISO 80000-1. Seul le séparateur décimal change :</p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-14">
+<table data-tableau="14">
+<caption id="fr-tableau-titre-14" class="visuellement-cache">Fonctionnalités (3)</caption>
+<thead>
+<tr>
+<th><code>decimal</code></th>
+<th>Décimale</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-cell="0-0"><code>point</code> (défaut)</td>
+<td data-cell="0-1"><code>.</code></td>
+<td data-cell="0-2"><code>1 234 567.89</code></td>
+</tr>
+<tr>
+<td data-cell="1-0"><code>comma</code></td>
+<td data-cell="1-1"><code>,</code></td>
+<td data-cell="1-2"><code>1 234 567,89</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Les exposants de la notation scientifique utilisent des exposants Unicode : <code>1.23 × 10⁻⁶</code> (et non <code>10^-6</code>).</p>
+<p class="intertitre"><strong>Rendu des formules</strong></p>
+<p><code>show="formula"</code> et <code>show="full"</code> composent l'expression. Avec <code>output="katex"</code> (défaut),
+KaTeX en assure le rendu. Avec <code>output="text"</code>, un formateur la convertit en texte brut lisible :</p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-15">
+<table data-tableau="15">
+<caption id="fr-tableau-titre-15" class="visuellement-cache">Fonctionnalités (4)</caption>
+<thead>
+<tr>
+<th>Saisie</th>
+<th>KaTeX</th>
+<th>Texte brut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-cell="0-0"><code>sqrt(x^2+1)</code></td>
+<td data-cell="0-1"><code>\sqrt{x^{2}+1}</code></td>
+<td data-cell="0-2"><code>√(x²+1)</code></td>
+</tr>
+<tr>
+<td data-cell="1-0"><code>(a+b)/c</code></td>
+<td data-cell="1-1"><code>\frac{a+b}{c}</code></td>
+<td data-cell="1-2"><code>(a+b)/c</code></td>
+</tr>
+<tr>
+<td data-cell="2-0"><code>pi * r^2</code></td>
+<td data-cell="2-1"><code>\pi\cdot r^{2}</code></td>
+<td data-cell="2-2"><code>π·r²</code></td>
+</tr>
+<tr>
+<td data-cell="3-0"><code>factorial(n)</code></td>
+<td data-cell="3-1"><code>n!</code></td>
+<td data-cell="3-2"><code>n!</code></td>
+</tr>
+<tr>
+<td data-cell="4-0"><code>log10(x)</code></td>
+<td data-cell="4-1"><code>\log_{10}\left(x\right)</code></td>
+<td data-cell="4-2"><code>log₁₀(x)</code></td>
+</tr>
+<tr>
+<td data-cell="5-0"><code>pi * 1000000</code></td>
+<td data-cell="5-1">KaTeX</td>
+<td data-cell="5-2"><code>π · 1 000 000</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="code" role="group" aria-labelledby="fr-code-2-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-2-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-2-b" data-copier="" hidden aria-labelledby="fr-code-2-b code-2-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code>&lt;$math show="formula"&gt;(a+b)/c&lt;/$math&gt;
+&lt;$math show="full" mode="block"&gt;sqrt(x^2 + 1)&lt;/$math&gt;
+&lt;$math output="text" show="formula"&gt;pi * r^2&lt;/$math&gt;</code></pre>
+</div>
+<blockquote>
+<p>Avec <code>show="formula"</code>, l'expression n'est pas évaluée — <code>notation</code>,
+<code>precision</code>, <code>calcPrec</code> et <code>scope</code> sont ignorés.</p>
+</blockquote>
+<blockquote>
+<p>Quand le corps est un <strong>littéral numérique simple</strong> (ex. <code>42</code>, <code>-3.14</code>),
+<code>show="formula"</code> et <code>show="full"</code> se replient automatiquement sur <code>show="result"</code>
+(la formule est la valeur elle-même — il n'y a rien de distinct à montrer).</p>
+</blockquote>
+<p class="intertitre"><strong>Performances</strong></p>
+<ul>
+<li>cache LRU (500 entrées) — des expressions identiques d'un cycle de rafraîchissement à l'autre ne coûtent rien</li>
+<li>invalidation ciblée du cache quand un tiddler référencé change</li>
+<li>sortie anticipée au rendu — pas de nouveau rendu quand le texte de l'expression n'a pas changé</li>
+</ul>
+<p class="intertitre"><strong>Validation statique</strong></p>
+<p>Avant toute évaluation, les identifiants inconnus sont détectés, avec une suggestion « did you mean? » fondée sur la distance de Levenshtein (ex. <code>sqt</code> → <code>did you mean "sqrt"?</code>). Les erreurs de syntaxe de mathjs sont reformulées avec leur position (<code>Syntax error at position 4, near ")"</code>). Tous les messages d'erreur sont différés de 200 ms pour éviter le clignotement pendant la frappe.</p>
+<h2 id="fr-attributs">Attributs<a class="ancre" href="#fr-attributs"><span class="visuellement-cache">Lien vers la section « Attributs »</span><span aria-hidden="true">#</span></a></h2>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-16">
+<table data-tableau="16">
+<caption id="fr-tableau-titre-16" class="visuellement-cache">Attributs</caption>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Valeurs</th>
+<th>Défaut</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-cell="0-0"><code>output</code></td>
+<td data-cell="0-1"><code>katex</code> · <code>text</code></td>
+<td data-cell="0-2"><code>katex</code></td>
+<td data-cell="0-3">Moteur de rendu — KaTeX ou texte brut</td>
+</tr>
+<tr>
+<td data-cell="1-0"><code>show</code></td>
+<td data-cell="1-1"><code>result</code> · <code>formula</code> · <code>full</code></td>
+<td data-cell="1-2"><code>result</code></td>
+<td data-cell="1-3">Ce qu'il faut afficher. <code>formula</code>/<code>full</code> se replient sur <code>result</code> quand le corps est un simple littéral.</td>
+</tr>
+<tr>
+<td data-cell="2-0"><code>mode</code></td>
+<td data-cell="2-1"><code>inline</code> · <code>block</code></td>
+<td data-cell="2-2"><code>inline</code></td>
+<td data-cell="2-3">Mode d'affichage. KaTeX : mode de rendu. <code>output="text"</code> : centre le résultat dans un <code>&lt;div&gt;</code> bloc.</td>
+</tr>
+<tr>
+<td data-cell="3-0"><code>decimal</code></td>
+<td data-cell="3-1"><code>point</code> · <code>comma</code></td>
+<td data-cell="3-2"><code>point</code></td>
+<td data-cell="3-3">Séparateur décimal — <code>point</code> (1.5) ou <code>comma</code> (1,5). Le séparateur de milliers est toujours la NNBSP.</td>
+</tr>
+<tr>
+<td data-cell="4-0"><code>notation</code></td>
+<td data-cell="4-1"><code>auto</code> · <code></code>… <sup><a href="#note-3" id="note-3-ref" class="note-marque" aria-label="Voir la note 1">1</a></sup></td>
+<td data-cell="4-2"><code>auto</code></td>
+<td data-cell="4-3">Notation numérique du résultat</td>
+</tr>
+<tr>
+<td data-cell="5-0"><code>precision</code></td>
+<td data-cell="5-1">entier positif</td>
+<td data-cell="5-2">6</td>
+<td data-cell="5-3">Chiffres affichés — chiffres… <sup><a href="#note-4" id="note-4-ref" class="note-marque" aria-label="Voir la note 2">2</a></sup></td>
+</tr>
+<tr>
+<td data-cell="6-0"><code>calcPrec</code></td>
+<td data-cell="6-1"><code>float</code> · <code>64</code> · <code>128</code> · <code>256</code></td>
+<td data-cell="6-2"><code>float</code></td>
+<td data-cell="6-3">Mode de précision arithmétique — voir l'avertissement plus bas</td>
+</tr>
+<tr>
+<td data-cell="7-0"><code>scope</code></td>
+<td data-cell="7-1">titre de tiddler ou <code>{a:1, b:2}</code></td>
+<td data-cell="7-2">—</td>
+<td data-cell="7-3">Portée de variables injectée dans l'expression</td>
+</tr>
+<tr>
+<td data-cell="8-0"><code>silence</code></td>
+<td data-cell="8-1"><code>yes</code> · <code>no</code></td>
+<td data-cell="8-2"><code>no</code></td>
+<td data-cell="8-3">Masquer l'affichage des erreurs de l'expression</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ol class="notes-tableau">
+<li id="note-3"><a href="#note-3-ref" class="note-marque" aria-label="Retour au tableau, note 1">1</a> <em><code>fixed</code> · <code>scientific</code> · <code>engineering</code> · <code>bin</code> · <code>oct</code> · <code>hex</code></em></li>
+<li id="note-4"><a href="#note-4-ref" class="note-marque" aria-label="Retour au tableau, note 2">2</a> <em>significatifs pour <code>auto</code>/<code>scientific</code>/<code>engineering</code>, décimales après la virgule pour <code>fixed</code> ; ignoré pour <code>bin</code>/<code>oct</code>/<code>hex</code></em></li>
+</ol>
+<p class="intertitre"><strong>Quand <code>silence="yes"</code> est-il utile ?</strong></p>
+<p><code>silence="yes"</code> masque les erreurs qui viennent de <em>l'expression elle-même</em>.
+L'utiliser quand une expression est volontairement incomplète ou invalide selon les cas :</p>
+<ul>
+<li>L'expression dépend d'une variable TiddlyWiki (<code>&lt;&lt;myVar&gt;&gt;</code>) qui n'est pas
+encore définie — le widget afficherait une erreur tant que la variable n'est pas renseignée.</li>
+<li>Un tableau dont certaines cellules n'ont pas encore de valeur, ce qui fait
+temporairement échouer leurs expressions.</li>
+<li>Un contexte d'aperçu en direct où l'expression est tapée petit à petit et est
+invalide la plupart du temps.</li>
+</ul>
+<p>Le délai de 200 ms couvre déjà l'invalidité passagère pendant la frappe.
+<code>silence</code> couvre les cas où l'expression reste invalide même une fois
+stabilisée — et où ne rien afficher vaut mieux qu'un message d'erreur
+permanent.</p>
+<h2 id="fr-utilisation">Utilisation<a class="ancre" href="#fr-utilisation"><span class="visuellement-cache">Lien vers la section « Utilisation »</span><span aria-hidden="true">#</span></a></h2>
+<p class="intertitre"><strong>Base</strong></p>
+<div class="code" role="group" aria-labelledby="fr-code-3-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-3-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-3-b" data-copier="" hidden aria-labelledby="fr-code-3-b code-3-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code>&lt;$math&gt;1 + 2 * 3&lt;/$math&gt;</code></pre>
+</div>
+<p class="intertitre"><strong>Séparateur décimal</strong></p>
+<div class="code" role="group" aria-labelledby="fr-code-4-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-4-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-4-b" data-copier="" hidden aria-labelledby="fr-code-4-b code-4-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code>&lt;$math decimal="comma"&gt;1234567.89&lt;/$math&gt;</code></pre>
+</div>
+<p class="intertitre"><strong>Modes d'affichage</strong></p>
+<div class="code" role="group" aria-labelledby="fr-code-5-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-5-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-5-b" data-copier="" hidden aria-labelledby="fr-code-5-b code-5-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code>&lt;$math show="result"&gt;sqrt(2)&lt;/$math&gt;
+&lt;$math show="formula"&gt;sqrt(2)&lt;/$math&gt;
+&lt;$math show="full" mode="block"&gt;sqrt(x^2 + 1)&lt;/$math&gt;</code></pre>
+</div>
+<p class="intertitre"><strong>Forcer un résultat en texte brut</strong></p>
+<div class="code" role="group" aria-labelledby="fr-code-6-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-6-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-6-b" data-copier="" hidden aria-labelledby="fr-code-6-b code-6-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code>&lt;$math output="text" show="formula"&gt;pi * r^2&lt;/$math&gt;</code></pre>
+</div>
+<p class="intertitre"><strong>Notation</strong></p>
+<div class="code" role="group" aria-labelledby="fr-code-7-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-7-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-7-b" data-copier="" hidden aria-labelledby="fr-code-7-b code-7-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code>&lt;$math notation="scientific"&gt;0.00000012&lt;/$math&gt;
+&lt;$math notation="engineering" decimal="comma"&gt;1234567&lt;/$math&gt;
+&lt;$math notation="fixed" precision="2"&gt;3.14159&lt;/$math&gt;
+&lt;$math notation="bin"&gt;42&lt;/$math&gt;
+&lt;$math notation="oct"&gt;42&lt;/$math&gt;
+&lt;$math notation="hex"&gt;255&lt;/$math&gt;</code></pre>
+</div>
+<p>Pour <code>bin</code>, <code>oct</code> et <code>hex</code> : <code>decimal</code> et <code>precision</code> sont ignorés. Les valeurs non entières sont tronquées sans avertissement (<code>3.7</code> → <code>3</code>). Un résultat avec unité produit une erreur — utiliser <code>number(expr, unit)</code> pour extraire d'abord la valeur numérique.</p>
+<p class="intertitre"><strong>Masquer les erreurs</strong></p>
+<div class="code" role="group" aria-labelledby="fr-code-8-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-8-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-8-b" data-copier="" hidden aria-labelledby="fr-code-8-b code-8-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code>&lt;$math silence="yes"&gt;bad expression&lt;/$math&gt;</code></pre>
+</div>
+<p>N'affiche rien en cas d'erreur au lieu d'un message d'erreur.</p>
+<p class="intertitre"><strong>Précision de calcul</strong></p>
+<div class="code" role="group" aria-labelledby="fr-code-9-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-9-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-9-b" data-copier="" hidden aria-labelledby="fr-code-9-b code-9-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code>&lt;$math calcPrec="64"&gt;1e13 + 1.23456789 - 1e13&lt;/$math&gt;</code></pre>
+</div>
+<p>Voir la section <a href="#fr-précision-et-performances">Précision et performances</a> pour
+savoir quand utiliser chaque mode.</p>
+<p class="intertitre"><strong>Portée des variables — attribut <code>scope</code></strong></p>
+<p class="intertitre"><strong>Mode tiddler</strong></p>
+<div class="code" role="group" aria-labelledby="fr-code-10-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-10-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-10-b" data-copier="" hidden aria-labelledby="fr-code-10-b code-10-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code>&lt;$math scope="MyVars"&gt;pi * r^2&lt;/$math&gt;</code></pre>
+</div>
+<p><code>MyVars</code> est un tiddler contenant une ligne <code>nom: expression</code> par variable, évaluées dans l'ordre :</p>
+<div class="code" role="group" aria-labelledby="fr-code-11-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-11-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-11-b" data-copier="" hidden aria-labelledby="fr-code-11-b code-11-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code>r: 5
+h: 10
+vol: pi * r^2 * h</code></pre>
+</div>
+<p class="intertitre"><strong>Mode en ligne</strong></p>
+<div class="code" role="group" aria-labelledby="fr-code-12-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-12-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-12-b" data-copier="" hidden aria-labelledby="fr-code-12-b code-12-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code>&lt;$math scope="{r: 3, h: 10}"&gt;pi * r^2 * h&lt;/$math&gt;</code></pre>
+</div>
+<p>Règles pour les clés :</p>
+<ul>
+<li>uniquement des identifiants mathjs valides : <code>[a-zA-Z_$][a-zA-Z0-9_$]*</code></li>
+<li><code>r2</code> ✓ · <code>my_var</code> ✓ · <code>2r</code> ✗ · <code>my-var</code> ✗</li>
+<li>pas de guillemets autour des clés : <code>{a:1}</code> et non <code>{"a":1}</code></li>
+<li><code>math.unit(5 cm)</code> est mis entre guillemets automatiquement — l'écrire sans guillemets intérieurs</li>
+</ul>
+<p class="intertitre"><strong>Unités</strong></p>
+<div class="code" role="group" aria-labelledby="fr-code-13-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-13-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-13-b" data-copier="" hidden aria-labelledby="fr-code-13-b code-13-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code>&lt;$math&gt;9.81 m/s^2 * 80 kg&lt;/$math&gt;
+&lt;$math&gt;460 V * 20 A * 30 days to kWh&lt;/$math&gt;
+&lt;$math&gt;100 degF to degC&lt;/$math&gt;
+&lt;$math&gt;5 cm + 2 m to inch&lt;/$math&gt;</code></pre>
+</div>
+<p class="intertitre"><strong>Saisie en notation scientifique</strong></p>
+<p>La notation standard <code>5e9</code>, <code>1.5e-3</code>, <code>2.5e+6</code> est entièrement prise en charge.</p>
+<blockquote>
+<p>N'écrivez <strong>pas</strong> <code>5 * e9</code> — cela signifie 5 fois un symbole <code>e9</code> non défini.</p>
+</blockquote>
+<h2 id="fr-identifiants-réservés">Identifiants réservés<a class="ancre" href="#fr-identifiants-réservés"><span class="visuellement-cache">Lien vers la section « Identifiants réservés »</span><span aria-hidden="true">#</span></a></h2>
+<p>mathjs prédéfinit deux constantes d'une seule lettre qui ne peuvent pas servir
+de noms de variable sans être écrasées silencieusement :</p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-17">
+<table data-tableau="17">
+<caption id="fr-tableau-titre-17" class="visuellement-cache">Identifiants réservés</caption>
+<thead>
+<tr>
+<th>Identifiant</th>
+<th>Signification dans mathjs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-cell="0-0"><code>e</code></td>
+<td data-cell="0-1">nombre d'Euler, 2,718281828… (aussi <code>ℯ</code> U+212F)</td>
+</tr>
+<tr>
+<td data-cell="1-0"><code>i</code></td>
+<td data-cell="1-1">unité imaginaire, √−1</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Définir <code>e</code> ou <code>i</code> dans le <code>scope</code> masque ces constantes pour toute
+l'expression. Utiliser plutôt des noms sans ambiguïté : <code>euler</code>, <code>base</code>, <code>idx</code>, <code>imag</code>, etc.</p>
+<h2 id="fr-précision-et-performances">Précision et performances<a class="ancre" href="#fr-précision-et-performances"><span class="visuellement-cache">Lien vers la section « Précision et performances »</span><span aria-hidden="true">#</span></a></h2>
+<p class="intertitre"><strong>Par défaut : float</strong></p>
+<p>Par défaut, le widget utilise le <code>float64</code> IEEE 754 natif — le type <code>Number</code>
+standard de JavaScript (~16 chiffres significatifs). Le formateur affiche par
+défaut 6 décimales (valeur par défaut de <code>precision</code>), ce qui suffit déjà à
+masquer la plupart des artefacts du calcul flottant visibles à l'œil :</p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-18">
+<table data-tableau="18">
+<caption id="fr-tableau-titre-18" class="visuellement-cache">Précision et performances</caption>
+<thead>
+<tr>
+<th>Expression</th>
+<th>Float brut</th>
+<th>Affiché (12 déc.)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-cell="0-0"><code>0.1 + 0.2</code></td>
+<td data-cell="0-1"><code>0.30000000000000004</code></td>
+<td data-cell="0-2"><code>0.3</code> ✅</td>
+</tr>
+<tr>
+<td data-cell="1-0"><code>9.81 * 80</code></td>
+<td data-cell="1-1"><code>784.8000000000001</code></td>
+<td data-cell="1-2"><code>784.8</code> ✅</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Utiliser float pour la grande majorité des expressions.</p>
+<p class="intertitre"><strong>Quand utiliser BigNumber</strong></p>
+<p>Ne passer à un mode de précision BigNumber que lorsque float produit un
+<strong>résultat visiblement faux</strong> que le plafond de précision par défaut ne peut pas corriger :</p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-19">
+<table data-tableau="19">
+<caption id="fr-tableau-titre-19" class="visuellement-cache">Précision et performances (2)</caption>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Exemple</th>
+<th>Résultat float</th>
+<th>Résultat BigNumber</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-cell="0-0">Annulation catastrophique</td>
+<td data-cell="0-1"><code>1e13 + 1.23456789 - 1e13</code></td>
+<td data-cell="0-2"><code>1.234375</code> ❌</td>
+<td data-cell="0-3"><code>1.23456789</code> ✅</td>
+</tr>
+<tr>
+<td data-cell="1-0">Résidu de soustraction</td>
+<td data-cell="1-1"><code>0.3 - 0.1 - 0.1 - 0.1</code></td>
+<td data-cell="1-2"><code>-2.78e-17</code> ❌</td>
+<td data-cell="1-3"><code>0</code> ✅</td>
+</tr>
+<tr>
+<td data-cell="2-0">Entier &gt; MAX_SAFE_INTEGER</td>
+<td data-cell="2-1"><code>9007199254740993</code></td>
+<td data-cell="2-2"><code>9007199254740992</code> ❌</td>
+<td data-cell="2-3"><code>9007199254740993</code> ✅</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="intertitre"><strong>Modes de précision de calcul</strong></p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-20">
+<table data-tableau="20">
+<caption id="fr-tableau-titre-20" class="visuellement-cache">Précision et performances (3)</caption>
+<thead>
+<tr>
+<th><code>calcPrec</code></th>
+<th>Moteur</th>
+<th>Chiffres significatifs</th>
+<th>Coût typique par rapport à float</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-cell="0-0"><code>float</code> (défaut)</td>
+<td data-cell="0-1">IEEE 754</td>
+<td data-cell="0-2">~16</td>
+<td data-cell="0-3">1× (référence)</td>
+</tr>
+<tr>
+<td data-cell="1-0"><code>64</code></td>
+<td data-cell="1-1">BigNumber</td>
+<td data-cell="1-2">64</td>
+<td data-cell="1-3">~3–4× plus lent</td>
+</tr>
+<tr>
+<td data-cell="2-0"><code>128</code></td>
+<td data-cell="2-1">BigNumber</td>
+<td data-cell="2-2">128</td>
+<td data-cell="2-3">~5–6× plus lent</td>
+</tr>
+<tr>
+<td data-cell="3-0"><code>256</code></td>
+<td data-cell="3-1">BigNumber</td>
+<td data-cell="3-2">256</td>
+<td data-cell="3-3">~8–10× plus lent</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="intertitre"><strong>Précision affichée et précision interne</strong></p>
+<p><code>calcPrec</code> règle la précision interne. <code>precision</code> règle les chiffres visibles.
+Augmenter <code>calcPrec</code> ne produit <strong>pas</strong> davantage de chiffres visibles — BigNumber
+ne fait que réduire les erreurs d'arrondi dans les étapes intermédiaires.</p>
+<blockquote>
+<p><strong>Nombre de chiffres BigNumber et bits :</strong><br><code>calcPrec="64"</code> signifie 64 <em>chiffres décimaux significatifs</em> (~213 bits), et non 64 bits.<br><code>calcPrec="128"</code> correspond à ~425 bits. Ne pas confondre avec les largeurs en bits de l'IEEE 754.</p>
+</blockquote>
+<p class="intertitre"><strong>Précision d'affichage par défaut</strong></p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-21">
+<table data-tableau="21">
+<caption id="fr-tableau-titre-21" class="visuellement-cache">Précision et performances (4)</caption>
+<thead>
+<tr>
+<th>Notation</th>
+<th>Défaut du plugin</th>
+<th>Plage usuelle en pratique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-cell="0-0"><code>auto</code></td>
+<td data-cell="0-1">6 chiffres sig.</td>
+<td data-cell="0-2">—</td>
+</tr>
+<tr>
+<td data-cell="1-0"><code>fixed</code></td>
+<td data-cell="1-1">6 décimales</td>
+<td data-cell="1-2">2–4 (grand public) · 6–15 (technique)</td>
+</tr>
+<tr>
+<td data-cell="2-0"><code>scientific</code></td>
+<td data-cell="2-1">6 chiffres sig.</td>
+<td data-cell="2-2">3–5 (publications) · 6–8 (travaux scientifiques avancés)</td>
+</tr>
+<tr>
+<td data-cell="3-0"><code>engineering</code></td>
+<td data-cell="3-1">6 chiffres sig.</td>
+<td data-cell="3-2">3–4 (les composants physiques en exigent rarement plus)</td>
+</tr>
+<tr>
+<td data-cell="4-0"><code>bin</code> · <code>oct</code> · <code>hex</code></td>
+<td data-cell="4-1">—</td>
+<td data-cell="4-2"><code>precision</code> ignoré — math.js produit le nombre exact de chiffres</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="intertitre"><strong>Seuils de performance (mesurés sur V8/Node.js)</strong></p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-22">
+<table data-tableau="22">
+<caption id="fr-tableau-titre-22" class="visuellement-cache">Précision et performances (5)</caption>
+<thead>
+<tr>
+<th><code>calcPrec</code></th>
+<th>µs/éval. (arithmétique)</th>
+<th>µs/éval. (<code>sin</code>/<code>cos</code>)</th>
+<th>Widgets avant saccades</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-cell="0-0"><code>float</code></td>
+<td data-cell="0-1">~13 µs</td>
+<td data-cell="0-2">~14 µs</td>
+<td data-cell="0-3">&gt;1000 ✅</td>
+</tr>
+<tr>
+<td data-cell="1-0"><code>64</code></td>
+<td data-cell="1-1">~66 µs</td>
+<td data-cell="1-2">~925 µs</td>
+<td data-cell="1-3">~240 (arith.) / ~17 (trigo)</td>
+</tr>
+<tr>
+<td data-cell="2-0"><code>128</code></td>
+<td data-cell="2-1">~169 µs</td>
+<td data-cell="2-2">~1 957 µs</td>
+<td data-cell="2-3">~94 (arith.) / ~8 (trigo)</td>
+</tr>
+<tr>
+<td data-cell="3-0"><code>256</code></td>
+<td data-cell="3-1">~89 µs</td>
+<td data-cell="3-2">~5 346 µs</td>
+<td data-cell="3-3">~180 (arith.) / ~3 (trigo)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Grâce au cache LRU, ces coûts ne s'appliquent qu'à la première évaluation de
+chaque expression distincte, à chaque modification de tiddler.</p>
+<p class="intertitre"><strong>Limite stricte : fonctions trigonométriques en haute précision</strong></p>
+<p><code>sin</code>, <code>cos</code>, <code>tan</code>, <code>asin</code>, <code>acos</code>, <code>atan</code>, <code>sinh</code>, <code>cosh</code> sont calculées en
+interne par decimal.js. Elles lèvent <code>[DecimalError] Precision limit exceeded</code> à
+partir d'une précision <strong>≥ 510</strong>. Le widget plafonne les options BigNumber à 256,
+bien en deçà de cette limite.</p>
+<h2 id="fr-installation">Installation<a class="ancre" href="#fr-installation"><span class="visuellement-cache">Lien vers la section « Installation »</span><span aria-hidden="true">#</span></a></h2>
+<p><strong>Démo en ligne</strong> : <a href="https://nikorion.github.io/TW-Math/" class="externe avec-fin" rel="noopener"><span class="mot-fin">https://nikorion.github.io/TW-Math/</span></a> — pour essayer le plugin avant de l'installer.</p>
+<p><strong>Depuis la bibliothèque de plugins nikorion</strong> (TiddlyWiki propose ensuite chaque nouvelle version en mise à jour) :</p>
+<ol>
+<li>Sur <a href="https://nikorion.github.io/TW-Plugin-Library/" class="externe avec-fin" rel="noopener"><span class="mot-fin">nikorion.github.io/TW-Plugin-Library</span></a>, glisser le bouton <strong>Bibliothèque de plugins nikorion</strong> sur votre wiki (une fois par wiki).</li>
+<li>Ouvrir <em>Panneau de configuration → Plugins → Obtenir d'autres plugins → Ouvrir la bibliothèque de plugins</em>, choisir l'onglet nikorion et installer <strong>Math</strong>.</li>
+</ol>
+<p><strong>À la main</strong> : télécharger <a href="https://nikorion.github.io/TW-Math/TW-Math-Plugin.json" class="externe" rel="noopener"><code>TW-Math-Plugin.json</code></a> et le glisser-déposer sur votre wiki.</p>
+<p>Nécessite TiddlyWiki ≥ 5.2.0.</p>
+<blockquote>
+<p>KaTeX (<code>$:/plugins/tiddlywiki/katex</code>) est facultatif — le widget se replie automatiquement sur du texte brut en son absence.</p>
+</blockquote>
+<h2 id="fr-liens">Liens<a class="ancre" href="#fr-liens"><span class="visuellement-cache">Lien vers la section « Liens »</span><span aria-hidden="true">#</span></a></h2>
+<ul>
+<li>GitHub : <a href="https://github.com/nikorion/TW-Math" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">https://github.com/nikorion/TW-Math</span></span></a></li>
+<li>Démo en ligne : bientôt</li>
+</ul>
+<h2 id="fr-notes-techniques">Notes techniques<a class="ancre" href="#fr-notes-techniques"><span class="visuellement-cache">Lien vers la section « Notes techniques »</span><span aria-hidden="true">#</span></a></h2>
+<ul>
+<li>Repose sur <a href="https://mathjs.org/" class="externe avec-fin" rel="noopener"><span class="mot-fin">Math.js</span></a> — instance float ou BigNumber selon <code>calcPrec</code></li>
+<li>Utilise le cycle de vie des widgets TiddlyWiki (<code>render</code> / <code>refresh</code>)</li>
+<li>Aucune dépendance d'exécution hormis Math.js (KaTeX est facultatif)</li>
+<li>Conçu pour les wikis en un seul fichier</li>
+<li>Clé de cache : <code>[tiddler-title, normalized-expr, calcPrec, scope-attr]</code></li>
+</ul>
+<h2 id="fr-limites">Limites<a class="ancre" href="#fr-limites"><span class="visuellement-cache">Lien vers la section « Limites »</span><span aria-hidden="true">#</span></a></h2>
+<ul>
+<li>Ce n'est pas un tableur — pas de graphe de dépendances entre tiddlers</li>
+<li>Pas de propagation réactive des variables d'un widget à l'autre</li>
+<li>Le bac à sable est heuristique, ce n'est pas une VM sécurisée</li>
+<li>La sortie KaTeX couvre les cas courants ; le LaTeX avancé (<code>\color</code>, <code>\align</code>, <code>\underbrace</code>) exige d'écrire du LaTeX brut via <code>&lt;$katex /&gt;</code></li>
+</ul>
+<h2 id="fr-feuille-de-route">Feuille de route<a class="ancre" href="#fr-feuille-de-route"><span class="visuellement-cache">Lien vers la section « Feuille de route »</span><span aria-hidden="true">#</span></a></h2>
+<ul>
+<li>meilleur formatage des unités</li>
+<li>mode de sortie en source LaTeX</li>
+<li>bac à sable plus strict</li>
+<li>outils de profilage des performances</li>
+</ul>
+<h2 id="fr-historique-des-versions">Historique des versions<a class="ancre" href="#fr-historique-des-versions"><span class="visuellement-cache">Lien vers la section « Historique des versions »</span><span aria-hidden="true">#</span></a></h2>
+<p class="intertitre"><strong>v0.5.0 (2026-07-02)</strong></p>
+<p><strong>Changement incompatible :</strong> le widget s'appelle désormais <code>&lt;$math&gt;</code> au lieu de <code>&lt;$calc&gt;</code>. Mettre à jour
+tout le wikitext qui utilise le plugin.</p>
+<p class="intertitre"><strong>v0.4.0 (2026-06-15)</strong></p>
+<p>Passe de qualité sur <code>output=text</code>. Tous les modes utilisent désormais la NNBSP (U+202F) comme séparateur
+de milliers (l'anglais utilisait auparavant des virgules — non standard).
+Les exposants de la notation scientifique s'affichent désormais en exposants Unicode (<code>10⁻⁶</code> au lieu de <code>10^-6</code>).
+<code>show=formula</code> et <code>show=full</code> en mode texte groupent désormais les chiffres des grands nombres
+(<code>1 000 000</code>) et respectent l'attribut <code>decimal</code> pour le séparateur décimal. Quand le
+corps de l'expression est un simple littéral numérique, <code>show=formula</code> / <code>show=full</code>
+se replient automatiquement sur <code>show=result</code>. <code>mode=block</code> est désormais pris en compte pour
+<code>output=text</code> (auparavant ignoré) — le résultat est enveloppé dans un <code>&lt;div&gt;</code> bloc centré.</p>
+<p class="intertitre"><strong>v0.3.0 (2026-06-13)</strong></p>
+<p>Nouvel attribut <code>output</code> (<code>katex</code> par défaut / <code>text</code>). KaTeX devient actif par défaut
+plutôt que sur demande : actif dès que le plugin est installé, avec sinon un repli en douceur
+sur du texte brut mis en forme. Le mode texte brut utilise un nouveau
+formateur (<code>prettyprint.js</code>) pour le rendu des formules (π, ·, exposants,
+√, ∛, !, log₂…). Les nombres complexes s'affichent désormais normalement au lieu de
+produire une erreur. Les températures s'affichent avec les symboles <code>°C</code> / <code>°F</code>.
+La notation en base entière (<code>bin</code>/<code>oct</code>/<code>hex</code>) tronque désormais correctement les valeurs non entières.
+La virgule à l'anglaise est acceptée comme séparateur de milliers en saisie (<code>1,000,000</code>).</p>
+<p class="intertitre"><strong>v0.2.0 (2026-06-12)</strong></p>
+<p>API simplifiée : <code>show</code> et <code>mode</code> remplacent <code>render</code> ; la saisie est désormais en anglais uniquement ; tout
+résultat passe par KaTeX (avec repli sur du texte brut). Le nouveau mode <code>show="full"</code>
+affiche ensemble la formule et le résultat. <code>notation</code> remplace <code>scientific</code> (et gagne
+<code>"bin"</code>, <code>"oct"</code>, <code>"hex"</code> pour un résultat en base entière). <code>scope</code> remplace <code>data</code>.
+<code>calcPrec</code> remplace <code>precision</code> pour la précision de calcul ; <code>precision</code> désigne désormais
+le nombre de chiffres affichés.</p>
+<p class="intertitre"><strong>v0.1.0 (2026-06-06)</strong></p>
+<p>Première version publique. Met en place la structure du plugin et la chaîne
+d'évaluation. Toutes les fonctionnalités sont expérimentales et sujettes à des changements incompatibles.</p>
+<h2 id="fr-crédits">Crédits<a class="ancre" href="#fr-crédits"><span class="visuellement-cache">Lien vers la section « Crédits »</span><span aria-hidden="true">#</span></a></h2>
+<p>Inspiré du <a href="https://github.com/mklauber/tiddly-mathjs" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">tiddly-mathjs</span></span></a> original
+de mklauber. Les schémas d'intégration à TiddlyWiki et la structure générale
+dérivent de ce travail.</p>
+<p>Évaluation mathématique par <a href="https://github.com/josdejong/mathjs" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">Math.js</span></span></a>,
+créé par Jos de Jong et la communauté Math.js.</p>
+<p>Icône issue de <a href="https://www.svgrepo.com/svg/260088/calculator" class="externe avec-fin" rel="noopener">SVG <span class="mot-fin">Repo</span></a> —
+voir les conditions d'utilisation de SVG Repo.</p>
+<p>Développé avec l'aide d'OpenAI ChatGPT et d'Anthropic Claude pour la revue de code,
+le refactoring et la documentation.</p>
+<h2 id="fr-développement">Développement<a class="ancre" href="#fr-développement"><span class="visuellement-cache">Lien vers la section « Développement »</span><span aria-hidden="true">#</span></a></h2>
+<p>Cloner <a href="https://github.com/nikorion/tw-dev" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">tw-dev</span></span></a> à côté de ce dépôt : <code>pnpm dev</code> l'exécute, et il relie lui-même les plugins nikorion que charge le wiki de dev — depuis les clones placés à côté de celui-ci (<code>../TW-Math</code>…), pour que vos modifications y soient prises en direct, sinon depuis une copie en lecture seule qu'il récupère sur GitHub. Ni lien symbolique, ni <code>TIDDLYWIKI_PLUGIN_PATH</code>, ni droits administrateur. Seul <code>pnpm build</code> a encore besoin de <code>TIDDLYWIKI_PLUGIN_PATH</code> : le faire pointer sur <code>../tw-dev/.state/TW-Math/plugins</code>, créé par <code>pnpm dev</code>.</p>
+<div class="code" role="group" aria-labelledby="fr-code-14-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-14-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Terminal</span></span><button type="button" class="copier" id="fr-code-14-b" data-copier="" hidden aria-labelledby="fr-code-14-b code-14-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code class="hljs language-sh"><span class="hljs-commande">pnpm</span> install
+<span class="hljs-commande">pnpm</span> dev     <span class="hljs-comment"># wiki de dev + rechargement à chaud ; l'URL (port libre aléatoire) s'affiche au démarrage</span>
+<span class="hljs-commande">pnpm</span> build   <span class="hljs-comment"># dist/TW-Math-Plugin.json + docs/ (wiki de démo, publié par la CI)</span></code></pre>
+</div>
+<h3 id="fr-mettre-à-jour-mathjs">Mettre à jour Math.js<a class="ancre" href="#fr-mettre-à-jour-mathjs"><span class="visuellement-cache">Lien vers la section « Mettre à jour Math.js »</span><span aria-hidden="true">#</span></a></h3>
+<p><code>src/math/modules/math.min.js</code> est une copie embarquée et commitée du bundle navigateur précompilé de Math.js : ni <code>pnpm dev</code> ni <code>pnpm build</code> ne la reconstruisent. Pour passer à une nouvelle version de Math.js :</p>
+<div class="code" role="group" aria-labelledby="fr-code-15-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-15-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Terminal</span></span><button type="button" class="copier" id="fr-code-15-b" data-copier="" hidden aria-labelledby="fr-code-15-b code-15-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code class="hljs language-sh"><span class="hljs-commande">pnpm</span> update:mathjs</code></pre>
+</div>
+<p>Cette commande enchaine 3 étapes. <code>pnpm update mathjs --latest</code> met à jour la dépendance de développement <code>mathjs</code>. <code>pnpm vendor:mathjs</code> copie ensuite <code>node_modules/mathjs/lib/browser/math.js</code> dans <code>math.min.js</code>, avec l'en-tête de module TiddlyWiki en tête et les mentions de licence intégrées, et met à jour la ligne de version de Math.js des deux fichiers <code>licence.tid</code>. Enfin, <code>pnpm build</code> vérifie que le plugin se construit toujours. Le script s'arrête sur une erreur si la forme du bundle change : une nouvelle version n'est jamais intégrée à l'aveugle. Vérifier ensuite le widget dans le wiki de dev.</p>
+<h2 id="fr-licence">Licence<a class="ancre" href="#fr-licence"><span class="visuellement-cache">Lien vers la section « Licence »</span><span aria-hidden="true">#</span></a></h2>
+<p>Licence MIT — voir <code>LICENSE</code><br>Inclut Math.js (Apache 2.0)</p>
+</article>
+</main>
+</div>
+<footer class="pied">
+<div class="grille">
+<p>Page générée depuis <code>README.fr.md</code> · <time datetime="2026-12-04">4 décembre 2026</time> · <a href="#fr-contenu">Haut de page</a></p>
+<ul class="normes" aria-label="Normes et conventions respectées"><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a1.8 1.8 0 1 0 0-.01M5 8.5l7 1.5 7-1.5M12 10v4.5M9 20l3-5.5 3 5.5"></path></svg><span class="norme-libelle">WCAG 2.2 AA : aucune violation détectée par axe-core (contrôle automatique, non exhaustif)</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"></path></svg><span class="norme-libelle">HTML valide : html-validate, règles recommandées, 0 erreur</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4-2.6M22 8.8a15 15 0 0 0-8-3.7M5 12.9a10 10 0 0 1 3.5-2M19 12.9a10 10 0 0 0-3.5-2M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"></path></svg><span class="norme-libelle">Hors ligne, sans traceur : polices système, aucun script ni style externe</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg><span class="norme-libelle">Clavier complet : lien d’évitement, sommaire (Alt+S, flèches), tous les contrôles atteignables</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 9v6M14 9v6"></path></svg><span class="norme-libelle">Mouvement réduit respecté : animations coupées si le système le demande</span></li></ul>
+</div>
+</footer></div>
 <p class="visuellement-cache" role="status" id="annonce"></p>
-<script type="module" data-copie-ok="Code copied to clipboard" data-copie-echec="Copy failed: the code is selected, press Ctrl+C">
+<script type="module" data-copie-ok="Code copied to clipboard" data-copie-echec="Copy failed: the code is selected, press Ctrl+C" data-sommaire="Contents">
 // Amélioration progressive : la page reste complète sans JavaScript.
 const reglages = document.querySelector('script[data-copie-ok]').dataset;
 const annonce = document.getElementById('annonce');
@@ -1235,20 +2481,156 @@ const dire = (texte) => { annonce.textContent = ''; requestAnimationFrame(() => 
 
 // Boutons « Copier » des blocs de code
 for (const bouton of document.querySelectorAll('[data-copier]')) {
-  const libelle = bouton.textContent;
+  const texte = bouton.querySelector('.copier-texte');
+  const libelle = texte.textContent;
   bouton.hidden = false;
   bouton.addEventListener('click', async () => {
-    const code = bouton.closest('.code').querySelector('code');
+    const bloc = bouton.closest('.code');
+    const code = bloc.querySelector('.onglet-panneau:not([hidden]) code') ?? bloc.querySelector('code');
     try {
       await navigator.clipboard.writeText(code.innerText.replace(/\n$/, ''));
       bouton.dataset.etat = 'ok';
-      bouton.textContent = '✓';
+      texte.textContent = '✓';
       dire(reglages.copieOk);
     } catch {
       getSelection().selectAllChildren(code);
       dire(reglages.copieEchec);
     }
-    setTimeout(() => { bouton.textContent = libelle; delete bouton.dataset.etat; }, 1800);
+    setTimeout(() => { texte.textContent = libelle; delete bouton.dataset.etat; }, 1800);
+  });
+}
+
+// Sommaire : panneau superposé repliable (en dessous de 85rem ; au-dessus, posé dans la marge
+// gauche en continu par le CSS seul, ce bloc ne fait alors plus qu'ouvrir/fermer un attribut inerte).
+const sommaire = document.querySelector('.sommaire');
+if (sommaire) {
+  sommaire.id ||= 'sommaire-panneau';
+  document.documentElement.dataset.sommaireJs = '';
+
+  const bouton = document.createElement('button');
+  bouton.type = 'button';
+  bouton.className = 'sommaire-bouton';
+  bouton.setAttribute('aria-expanded', 'false');
+  bouton.setAttribute('aria-controls', sommaire.id);
+  bouton.setAttribute('aria-keyshortcuts', 'Alt+S');
+  // Sur Mac, la touche Alt s'appelle Option (⌥).
+  const touches = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌥ S' : 'Alt+S';
+  bouton.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h11"/></svg><span>${reglages.sommaire}</span><kbd aria-hidden="true">${touches}</kbd>`;
+  sommaire.querySelector('h2')?.insertAdjacentHTML('beforeend', ` <kbd aria-hidden="true">${touches}</kbd>`);
+  // Après le lien d'évitement, qui doit rester le premier élément atteint par Tab.
+  const evitement = document.querySelector('.evitement');
+  if (evitement) evitement.after(bouton);
+  else document.body.prepend(bouton);
+
+  const rideau = document.createElement('div');
+  rideau.className = 'sommaire-rideau';
+  sommaire.insertAdjacentElement('afterend', rideau);
+
+  // Panneau ouvert : tout le reste de la page (hors panneau, bouton, rideau, annonces) devient inert, comme
+  // derrière une fenêtre de dialogue : ni clavier ni lecteur d'écran n'en sortent.
+  let inertes = [];
+  const rendreInerte = () => {
+    for (let n = sommaire; n && n !== document.body; n = n.parentElement) {
+      for (const frere of n.parentElement.children) {
+        if (frere === n || frere === bouton || frere === rideau || frere.matches('script, #annonce') || frere.inert) continue;
+        frere.inert = true; inertes.push(frere);
+      }
+    }
+  };
+  const fermer = () => {
+    if (!sommaire.hasAttribute('data-ouvert')) return;
+    for (const n of inertes) n.inert = false;
+    inertes = [];
+    sommaire.removeAttribute('data-ouvert');
+    bouton.setAttribute('aria-expanded', 'false');
+    // Rend le focus au bouton seulement s'il était dans le panneau (sinon il resterait coincé dans un
+    // panneau caché).
+    if (sommaire.contains(document.activeElement)) bouton.focus();
+  };
+  const ouvrir = () => {
+    sommaire.setAttribute('data-ouvert', '');
+    bouton.setAttribute('aria-expanded', 'true');
+    rendreInerte();
+    sommaire.querySelector('a')?.focus();
+  };
+  bouton.addEventListener('click', () => (sommaire.hasAttribute('data-ouvert') ? fermer() : ouvrir()));
+  // Raccourci Alt+S (WCAG 2.1.4 : une lettre seule gênerait la dictée vocale, qui tape des lettres).
+  // Sur Mac, Option+S produit « ß » : la touche physique (KeyS) est acceptée quand e.key n'est pas une
+  // lettre simple. Ctrl exclu, car AltGr = Ctrl+Alt sous Windows. Ouvre le sommaire et y place le
+  // focus ; le referme si déjà ouvert (bouton visible, < 85rem), sinon (panneau fixe en marge) place
+  // simplement le focus sur la section en cours.
+  document.addEventListener('keydown', (e) => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const k = e.key?.toLowerCase();
+    if (k !== 's' && !(e.code === 'KeyS' && !/^[a-z]$/.test(k ?? ''))) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    e.preventDefault();
+    if (bouton.getClientRects().length > 0) {
+      if (sommaire.hasAttribute('data-ouvert')) fermer();
+      else ouvrir();
+    } else {
+      (sommaire.querySelector('a[aria-current]') ?? sommaire.querySelector('a'))?.focus();
+    }
+  });
+  rideau.addEventListener('click', fermer);
+  sommaire.addEventListener('click', (e) => { if (e.target.closest('a')) fermer(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !sommaire.hasAttribute('data-ouvert')) return;
+    fermer();
+  });
+  // Confort : flèches Haut/Bas (et Début/Fin) parcourent les liens d'un même niveau, en plus de Tab.
+  // Entrée sur un lien le suit toujours. Pour un élément à sous-éléments : Droite déplie son groupe et
+  // entre dans le premier sous-élément ; Gauche, depuis un sous-élément, replie le groupe et remonte au
+  // parent. Bas sur un élément dont le groupe est déjà déplié entre dedans ; Bas depuis le dernier
+  // sous-élément passe au suivant du niveau supérieur, Haut depuis le premier remonte au parent, et Haut
+  // sur l'élément qui suit un groupe déplié arrive sur son dernier sous-élément. Simple raccourci : aucun rôle ARIA ajouté.
+  sommaire.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const actif = document.activeElement;
+    if (!actif?.matches?.('a') || !sommaire.contains(actif)) return;
+    const lienDe = (li) => li?.querySelector(':scope > a');
+    const li = actif.closest('li');
+    const groupe = li.querySelector(':scope > details');
+    const groupeParent = li.parentElement.closest('details');
+
+    if (e.key === 'ArrowRight' && groupe) {
+      e.preventDefault();
+      groupe.open = true;
+      groupe.querySelector('a')?.focus();
+      return;
+    }
+    if (e.key === 'ArrowLeft' && groupeParent) {
+      e.preventDefault();
+      groupeParent.open = false;
+      lienDe(groupeParent.closest('li')).focus();
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+
+    const fratrie = [...li.parentElement.children].map(lienDe).filter((a) => a?.offsetParent !== null);
+    const i = fratrie.indexOf(actif);
+    let cible;
+    if (e.key === 'Home') cible = fratrie[0];
+    else if (e.key === 'End') cible = fratrie.at(-1);
+    else if (e.key === 'ArrowDown') {
+      // Groupe déjà déplié : Bas entre directement dans ses sous-éléments.
+      if (groupe?.open) cible = groupe.querySelector('a');
+      else {
+        cible = fratrie[i + 1];
+        if (!cible && groupeParent) cible = lienDe(groupeParent.closest('li').nextElementSibling);
+      }
+    } else {
+      cible = fratrie[i - 1];
+      if (!cible && groupeParent) cible = lienDe(groupeParent.closest('li'));
+      // Symétrique : en remontant sur un élément dont le groupe est déplié, on arrive sur son dernier sous-élément.
+      else if (cible) {
+        const precedent = cible.closest('li').querySelector(':scope > details[open]');
+        if (precedent) cible = [...precedent.querySelectorAll('a')].at(-1);
+      }
+    }
+    if (!cible) return;
+    e.preventDefault();
+    cible.focus();
   });
 }
 
@@ -1265,7 +2647,15 @@ if (liens.size && 'IntersectionObserver' in window) {
     const lien = liens.get(id);
     if (!lien) return;
     lien.setAttribute('aria-current', 'location');
+    const groupe = lien.closest('details');
     const sommaire = lien.closest('.sommaire');
+    // Replie tout accordéon resté ouvert d'une section précédente : l'exclusivité native de
+    // <details name=…> ne joue que si un AUTRE groupe du même nom s'ouvre ; elle ne se déclenche
+    // pas quand la section active n'a elle-même aucun groupe (lien de h2 hors accordéon).
+    for (const autre of sommaire.querySelectorAll('details[open]')) {
+      if (autre !== groupe) autre.open = false;
+    }
+    if (groupe && !groupe.open) groupe.open = true;
     if (sommaire.scrollHeight > sommaire.clientHeight) lien.scrollIntoView({ block: 'nearest' });
   };
   const observateur = new IntersectionObserver((entrees) => {
@@ -1277,6 +2667,169 @@ if (liens.size && 'IntersectionObserver' in window) {
   }, { rootMargin: '0px 0px -65% 0px' });
   titres.forEach((h) => observateur.observe(h));
 }
-</script>
+
+// Infobulles des normes (pied de page) : Échap les masque (WCAG 1.4.13, « dismissible »), jusqu'au
+// moment où le pointeur entre dans un autre élément que celui survolé, ou au prochain changement de focus.
+// Un simple mouvement sur le même mot ne la fait pas revenir (sinon Échap ne servait à rien à la souris).
+{
+  const racine = document.documentElement;
+  let survole = null;
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    racine.dataset.sansInfobulle = '';
+    survole = [...document.querySelectorAll(':hover')].at(-1) ?? null;
+  });
+  const reafficher = () => { racine.removeAttribute('data-sans-infobulle'); survole = null; };
+  document.addEventListener('pointerover', (e) => { if (!survole || !survole.contains(e.target)) reafficher(); });
+  document.addEventListener('focusin', reafficher);
+}
+
+// Infobulles des termes du glossaire : positionnées en fixe sous (ou au-dessus du) mot, bornées à
+// l'écran ; visibles au survol et au focus du lien, masquées par Échap (voir plus haut). Sans JS,
+// le lien vers le glossaire reste le seul accès, ce qui suffit.
+{
+  const bulles = [...document.querySelectorAll('.gloss-bulle')];
+  // Marge de page (variable CSS --marge, peut être une expression) mesurée via un padding.
+  const marges = () => {
+    const sonde = document.createElement('div');
+    // Propriété par propriété, pas cssText : compatible avec une CSP stricte (style-src sans unsafe-inline).
+    sonde.style.position = 'absolute';
+    sonde.style.visibility = 'hidden';
+    sonde.style.setProperty('padding-inline-end', 'var(--marge, 1rem)');
+    document.body.append(sonde);
+    const droite = parseFloat(getComputedStyle(sonde).paddingRight) || 16;
+    sonde.remove();
+    return { droite };
+  };
+  const cacher = () => { for (const b of bulles) { b.style.visibility = ''; } };
+  window.addEventListener('scroll', cacher, { passive: true });
+  for (const mot of document.querySelectorAll('.gloss-mot')) {
+    const bulle = mot.querySelector('.gloss-bulle');
+    const placer = () => requestAnimationFrame(() => {
+      const r = mot.querySelector('a').getClientRects()[0];
+      if (!r) return;
+      // Largeur : au plus 34 rem (lisibilité, ~80 caractères), et jamais au-delà de la marge droite de la
+      // page ; si le mot est trop près de cette marge, la bulle recule vers la gauche (pas moins de 16 rem).
+      // L'écart avec le mot est comblé par un pont invisible (::before, CSS) : survolable, WCAG 1.4.13.
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      bulle.style.inlineSize = '';
+      bulle.style.maxInlineSize = `${Math.min(34 * rem, innerWidth - 16)}px`;
+      const marge = 8, droite = innerWidth - marges().droite, mini = Math.min(16 * rem, droite - marge);
+      const gauche = Math.max(marge, Math.min(r.left, droite - Math.min(bulle.offsetWidth, mini)));
+      bulle.style.left = `${gauche}px`;
+      bulle.style.maxInlineSize = `${Math.min(34 * rem, droite - gauche)}px`;
+      // Resserre la boîte sur sa ligne la plus longue (le CSS ne sait pas le faire après un retour à la
+      // ligne) : étendue du texte mesurée avec les rectangles de ses lignes, hors zoom d'animation en cours.
+      const plage = document.createRange();
+      plage.selectNodeContents(bulle);
+      const rects = [...plage.getClientRects()].filter((c) => c.width > 0);
+      if (rects.length) {
+        const zoom = bulle.getBoundingClientRect().width / bulle.offsetWidth || 1;
+        const etendue = (Math.max(...rects.map((c) => c.right)) - Math.min(...rects.map((c) => c.left))) / zoom;
+        const st = getComputedStyle(bulle);
+        const cadre = parseFloat(st.paddingLeft) + parseFloat(st.paddingRight) + parseFloat(st.borderLeftWidth) + parseFloat(st.borderRightWidth);
+        bulle.style.inlineSize = `${Math.ceil(etendue + cadre) + 1}px`;
+      }
+      const haut = bulle.offsetHeight, ecart = 1.5 * rem; // = hauteur du pont invisible (CSS)
+      const dessous = r.bottom + ecart + haut + marge <= innerHeight;
+      bulle.dataset.cote = dessous ? 'bas' : 'haut';
+      bulle.style.top = `${dessous ? r.bottom + ecart : r.top - ecart - haut}px`;
+      bulle.style.visibility = 'visible';
+    });
+    mot.addEventListener('mouseenter', placer);
+    mot.addEventListener('focusin', placer);
+    mot.addEventListener('mouseleave', () => { bulle.style.visibility = ''; });
+    mot.addEventListener('focusout', () => { bulle.style.visibility = ''; });
+  }
+}
+
+// Onglets des blocs de code (WAI-ARIA tabs : flèches gauche/droite, Début/Fin, onglet actif seul dans l'ordre
+// de tabulation, activation au focus). Choisir un système change tous les blocs qui ont le même onglet ; le langage de l'onglet actif s'affiche à droite des onglets.
+{
+  const groupes = [...document.querySelectorAll('.code-onglets')];
+  if (groupes.length) document.documentElement.dataset.ongletsJs = '';
+  const choisir = (groupe, onglet) => {
+    for (const t of groupe.querySelectorAll('[role="tab"]')) {
+      const actif = t === onglet;
+      t.setAttribute('aria-selected', String(actif));
+      t.tabIndex = actif ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !actif;
+    }
+    for (const m of groupe.querySelectorAll('[data-pour]')) m.hidden = m.dataset.pour !== onglet.id;
+    const copier = groupe.querySelector('[data-copier]');
+    if (copier) copier.setAttribute('aria-labelledby', `${copier.id} ${onglet.id}`);
+  };
+  const synchroniser = (onglet) => {
+    for (const g of groupes) {
+      const pareil = g.querySelector(`[role="tab"][data-onglet="${CSS.escape(onglet.dataset.onglet)}"]`);
+      if (pareil) choisir(g, pareil);
+    }
+  };
+  for (const g of groupes) {
+    const liste = g.querySelector('[role="tablist"]');
+    liste.hidden = false;
+    for (const t of liste.querySelectorAll('[role="tab"]')) {
+      t.hidden = false;
+      const panneau = document.getElementById(t.getAttribute('aria-controls'));
+      panneau.setAttribute('role', 'tabpanel');
+      panneau.setAttribute('aria-labelledby', t.id);
+    }
+    choisir(g, g.querySelector('[role="tab"][aria-selected="true"]'));
+    liste.addEventListener('click', (e) => { const t = e.target.closest('[role="tab"]'); if (t) synchroniser(t); });
+    liste.addEventListener('keydown', (e) => {
+      const onglets = [...liste.querySelectorAll('[role="tab"]')];
+      const i = onglets.indexOf(document.activeElement);
+      if (i < 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const cible = { ArrowRight: onglets[(i + 1) % onglets.length], ArrowLeft: onglets[(i - 1 + onglets.length) % onglets.length], Home: onglets[0], End: onglets.at(-1) }[e.key];
+      if (!cible) return;
+      e.preventDefault();
+      cible.focus();
+      synchroniser(cible);
+    });
+  }
+}
+
+// Lien d'évitement : main reçoit le focus sans contour ; le premier titre affiche un liseré cyan une
+// seconde (CSS [data-arrivee]) pour montrer où la lecture reprend.
+{
+  for (const lien of document.querySelectorAll('.evitement')) {
+    lien.addEventListener('click', () => {
+      const cible = document.querySelector(lien.getAttribute('href'));
+      const titre = cible?.querySelector('.prose :is(h2, h3, h4)');
+      if (!titre) return;
+      titre.dataset.arrivee = '';
+      setTimeout(() => delete titre.dataset.arrivee, 1000);
+    });
+  }
+}
+
+
+// Bascule de langue (pages fusionnées dans un seul fichier) : repli complet sans JS via le
+// <style> posé dans <noscript> (voir <head>), qui neutralise les [hidden] des .lang-page.
+{
+  const nav = document.querySelector('.langues');
+  const boutons = nav ? [...nav.querySelectorAll('button[data-lang]')] : [];
+  const blocs = [...document.querySelectorAll('.lang-page')];
+  if (boutons.length && blocs.length) {
+    const basculer = (langue, { annoncer = true } = {}) => {
+      const bouton = boutons.find((b) => b.dataset.lang === langue);
+      const bloc = blocs.find((b) => b.dataset.lang === langue);
+      if (!bouton || !bloc) return;
+      for (const b of blocs) b.hidden = b !== bloc;
+      for (const b of boutons) b.setAttribute('aria-pressed', String(b === bouton));
+      document.documentElement.lang = langue;
+      document.title = bloc.dataset.titre;
+      document.querySelector('meta[name="description"]')?.setAttribute('content', bloc.dataset.description || '');
+      document.querySelector('.evitement')?.setAttribute('href', '#' + langue + '-contenu');
+      if (annoncer) dire(bouton.textContent);
+    };
+    for (const bouton of boutons) bouton.addEventListener('click', () => basculer(bouton.dataset.lang));
+    const disponibles = blocs.map((b) => b.dataset.lang);
+    const preferee = (navigator.languages ?? [navigator.language])
+      .map((l) => l.slice(0, 2).toLowerCase())
+      .find((l) => disponibles.includes(l));
+    if (preferee) basculer(preferee, { annoncer: false });
+  }
+}</script>
 </body>
 </html>

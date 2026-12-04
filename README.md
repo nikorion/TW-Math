@@ -448,6 +448,16 @@ pnpm dev     # dev wiki + hot reload; the URL (random free port) is printed on s
 pnpm build   # dist/TW-Math-Plugin.json + docs/ (demo wiki, published by CI)
 ```
 
+### Updating Math.js
+
+`src/math/modules/math.min.js` is a vendored, committed copy of Math.js's prebuilt browser bundle: `pnpm dev` and `pnpm build` never rebuild it. To pick up a new Math.js release:
+
+```sh
+pnpm update:mathjs
+```
+
+This chains three steps. `pnpm update mathjs --latest` bumps the `mathjs` dev dependency. `pnpm vendor:mathjs` then copies `node_modules/mathjs/lib/browser/math.js` into `math.min.js`, with the TiddlyWiki module header on top and the licence banners inlined, and updates the Math.js version line of both `licence.tid` files. Finally, `pnpm build` checks that the plugin still builds. The vendoring script stops with an error if the shape of the bundle changes, so a new release is never vendored blindly. Check the widget in the dev wiki afterwards.
+
 ## License
 
 MIT License — see `LICENSE`  
