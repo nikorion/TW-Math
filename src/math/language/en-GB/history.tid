@@ -1,7 +1,7 @@
 title: $:/plugins/nikorion/math/language/en-GB/history
 type: text/vnd.tiddlywiki
 
-* ''0.8.0'' (2026-12-22) -- New LaTeX shortcuts: `<<tex>>`, `<<formule>>`, `<<formule2>>`, `<<kat>>` and `<<kat1>>` to `<<kat5>>` typeset a formula written by hand, `\e`, `\p` and `\unit` shorten powers and units, and a `tex` button (hidden by default) joins the editor toolbar. They need the KaTeX plugin.
+* ''0.8.0'' (2026-12-22) -- New `<<tex>>` and `<<formule>>` macros: they typeset a LaTeX formula written by hand, in the text or boxed on its own line. They need the KaTeX plugin.
 * ''0.7.0'' (2026-12-22) -- New `output="raw"` value: the result without any formatting (decimal point, no thousands separator, no rounding), to store it in a field or pass it to a filter.
 * ''0.7.0'' (2026-12-22) -- New `<$calc>` widget, compatible with tiddly-mathjs: that plugin can be replaced without editing any tiddler. It stays inactive while tiddly-mathjs is enabled.
 * ''0.7.0'' (2026-12-22) -- Fix: between the arguments of a function or the elements of a matrix, a comma followed by three digits is no longer read as a thousands separator. `max(1,500)` gave `1500`, `pow(2,100)` failed.

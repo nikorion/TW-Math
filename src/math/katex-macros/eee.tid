@@ -1,6 +1,0 @@
-title: $:/plugins/nikorion/math/katex-macros/eee
-tags: $:/tags/KaTeX/Macro
-caption: \eee#1#2#3
-type: text/plain
-
-\cdot10^{#1#2#3}

@@ -1,6 +1,0 @@
-title: $:/plugins/nikorion/math/katex-macros/pp
-tags: $:/tags/KaTeX/Macro
-caption: \pp#1#2
-type: text/plain
-
-^{#1#2}

@@ -1411,14 +1411,13 @@ vol: pi * r^2 * h</code></pre>
 <p>Do <strong>not</strong> write <code>5 * e9</code> — that means 5 times an undefined symbol <code>e9</code>.</p>
 </blockquote>
 <h2 id="en-latex-shortcuts">LaTeX shortcuts<a class="ancre" href="#en-latex-shortcuts"><span class="visuellement-cache">Link to section « LaTeX shortcuts »</span><span aria-hidden="true">#</span></a></h2>
-<p>These macros typeset a formula written by hand, without evaluating it. Unlike <code>&lt;$math&gt;</code>, they need the KaTeX plugin (<code>$:/plugins/tiddlywiki/katex</code>).</p>
+<p>Two macros typeset a formula written by hand, without evaluating it. Unlike <code>&lt;$math&gt;</code>, they need the KaTeX plugin (<code>$:/plugins/tiddlywiki/katex</code>).</p>
 <div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-6">
 <table data-tableau="6">
 <caption id="en-tableau-titre-6" class="visuellement-cache">LaTeX shortcuts</caption>
 <thead>
 <tr>
 <th>Macro</th>
-<th>Font</th>
 <th>Box</th>
 <th>Display</th>
 </tr>
@@ -1426,96 +1425,24 @@ vol: pi * r^2 * h</code></pre>
 <tbody>
 <tr>
 <td data-cell="0-0"><code>&lt;&lt;tex "…"&gt;&gt;</code></td>
-<td data-cell="0-1">sans serif</td>
-<td data-cell="0-2">no</td>
-<td data-cell="0-3">in the text</td>
+<td data-cell="0-1">no</td>
+<td data-cell="0-2">in the text</td>
 </tr>
 <tr>
-<td data-cell="1-0"><code>&lt;&lt;formule2 "…"&gt;&gt;</code></td>
-<td data-cell="1-1">sans serif</td>
-<td data-cell="1-2">yes</td>
-<td data-cell="1-3">in the text</td>
-</tr>
-<tr>
-<td data-cell="2-0"><code>&lt;&lt;formule "…"&gt;&gt;</code></td>
-<td data-cell="2-1">sans serif</td>
-<td data-cell="2-2">yes</td>
-<td data-cell="2-3">centred, own line</td>
-</tr>
-<tr>
-<td data-cell="3-0"><code>&lt;&lt;kat "…"&gt;&gt;</code></td>
-<td data-cell="3-1">sans serif</td>
-<td data-cell="3-2">no</td>
-<td data-cell="3-3">in the text, compact</td>
-</tr>
-<tr>
-<td data-cell="4-0"><code>&lt;&lt;kat1 "…"&gt;&gt;</code></td>
-<td data-cell="4-1">sans serif</td>
-<td data-cell="4-2">yes</td>
-<td data-cell="4-3">in the text, compact</td>
-</tr>
-<tr>
-<td data-cell="5-0"><code>&lt;&lt;kat2 "…"&gt;&gt;</code></td>
-<td data-cell="5-1">calligraphic</td>
-<td data-cell="5-2">no</td>
-<td data-cell="5-3">in the text</td>
-</tr>
-<tr>
-<td data-cell="6-0"><code>&lt;&lt;kat3 "…"&gt;&gt;</code></td>
-<td data-cell="6-1">calligraphic</td>
-<td data-cell="6-2">yes</td>
-<td data-cell="6-3">in the text</td>
-</tr>
-<tr>
-<td data-cell="7-0"><code>&lt;&lt;kat4 "…"&gt;&gt;</code></td>
-<td data-cell="7-1">calligraphic</td>
-<td data-cell="7-2">no</td>
-<td data-cell="7-3">centred, own line</td>
-</tr>
-<tr>
-<td data-cell="8-0"><code>&lt;&lt;kat5 "…"&gt;&gt;</code></td>
-<td data-cell="8-1">calligraphic</td>
-<td data-cell="8-2">yes</td>
-<td data-cell="8-3">centred, own line</td>
+<td data-cell="1-0"><code>&lt;&lt;formule "…"&gt;&gt;</code></td>
+<td data-cell="1-1">yes</td>
+<td data-cell="1-2">centred, own line</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>LaTeX ignores plain spaces. After a digit, these macros keep the space and prevent a line break there: <code>&lt;&lt;kat "6 000 km"&gt;&gt;</code>.</p>
-<p>Three commands also work in every KaTeX formula, <code>$$…$$</code> included:</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-7">
-<table data-tableau="7">
-<caption id="en-tableau-titre-7" class="visuellement-cache">LaTeX shortcuts (2)</caption>
-<thead>
-<tr>
-<th>Command</th>
-<th>Result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td data-cell="0-0"><code>\e{6}</code></td>
-<td data-cell="0-1">× 10 to the power of 6, written with a dot</td>
-</tr>
-<tr>
-<td data-cell="1-0"><code>\p{2}</code></td>
-<td data-cell="1-1">power of 2</td>
-</tr>
-<tr>
-<td data-cell="2-0"><code>\unit{km}</code></td>
-<td data-cell="2-1">space, then upright unit</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><code>\ee</code>, <code>\eee</code>, <code>\pp</code> and <code>\ppp</code> do the same with 2 or 3 characters without braces: <code>\ee12</code> is <code>\e{12}</code>.</p>
-<p>The <code>tex</code> button of the editor wraps the selection in <code>&lt;&lt;kat "…"&gt;&gt;</code>. It is hidden by default: show it in the control panel, <em>Appearance &gt; Toolbars &gt; Editor Toolbar</em>.</p>
+<p>Both use a sans serif font. LaTeX ignores plain spaces: after a digit, these macros keep the space and prevent a line break there, as in <code>&lt;&lt;tex "6 000 km"&gt;&gt;</code>.</p>
 <h2 id="en-reserved-identifiers">Reserved identifiers<a class="ancre" href="#en-reserved-identifiers"><span class="visuellement-cache">Link to section « Reserved identifiers »</span><span aria-hidden="true">#</span></a></h2>
 <p>mathjs pre-defines two single-letter constants that cannot be used as variable
 names without silently overriding them:</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-8">
-<table data-tableau="8">
-<caption id="en-tableau-titre-8" class="visuellement-cache">Reserved identifiers</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-7">
+<table data-tableau="7">
+<caption id="en-tableau-titre-7" class="visuellement-cache">Reserved identifiers</caption>
 <thead>
 <tr>
 <th>Identifier</th>
@@ -1542,9 +1469,9 @@ expression.  Use unambiguous names instead: <code>euler</code>, <code>base</code
 <code>Number</code> type (~16 significant digits).  The formatter defaults to 6 decimal
 places (<code>precision</code> default), which already suppresses most float artefacts
 visible to humans:</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-9">
-<table data-tableau="9">
-<caption id="en-tableau-titre-9" class="visuellement-cache">Precision and performance</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-8">
+<table data-tableau="8">
+<caption id="en-tableau-titre-8" class="visuellement-cache">Precision and performance</caption>
 <thead>
 <tr>
 <th>Expression</th>
@@ -1570,9 +1497,9 @@ visible to humans:</p>
 <p class="intertitre"><strong>When to use BigNumber</strong></p>
 <p>Switch to a BigNumber precision mode only when float produces a <strong>visibly
 wrong result</strong> that the default precision cap cannot fix:</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-10">
-<table data-tableau="10">
-<caption id="en-tableau-titre-10" class="visuellement-cache">Precision and performance (2)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-9">
+<table data-tableau="9">
+<caption id="en-tableau-titre-9" class="visuellement-cache">Precision and performance (2)</caption>
 <thead>
 <tr>
 <th>Situation</th>
@@ -1604,9 +1531,9 @@ wrong result</strong> that the default precision cap cannot fix:</p>
 </table>
 </div>
 <p class="intertitre"><strong>Calculation precision modes</strong></p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-11">
-<table data-tableau="11">
-<caption id="en-tableau-titre-11" class="visuellement-cache">Precision and performance (3)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-10">
+<table data-tableau="10">
+<caption id="en-tableau-titre-10" class="visuellement-cache">Precision and performance (3)</caption>
 <thead>
 <tr>
 <th><code>calcPrec</code></th>
@@ -1651,9 +1578,9 @@ reduces rounding errors in intermediate steps.</p>
 <p><strong>Note on BigNumber digit counts vs bits:</strong><br><code>calcPrec="64"</code> means 64 <em>decimal significant digits</em> (~213 bits), not 64 bits.<br><code>calcPrec="128"</code> is ~425 bits. Do not confuse with IEEE 754 bit widths.</p>
 </blockquote>
 <p class="intertitre"><strong>Display precision defaults</strong></p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-12">
-<table data-tableau="12">
-<caption id="en-tableau-titre-12" class="visuellement-cache">Precision and performance (4)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-11">
+<table data-tableau="11">
+<caption id="en-tableau-titre-11" class="visuellement-cache">Precision and performance (4)</caption>
 <thead>
 <tr>
 <th>Notation</th>
@@ -1691,9 +1618,9 @@ reduces rounding errors in intermediate steps.</p>
 </table>
 </div>
 <p class="intertitre"><strong>Performance thresholds (benchmarked on V8/Node.js)</strong></p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-13">
-<table data-tableau="13">
-<caption id="en-tableau-titre-13" class="visuellement-cache">Precision and performance (5)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-12">
+<table data-tableau="12">
+<caption id="en-tableau-titre-12" class="visuellement-cache">Precision and performance (5)</caption>
 <thead>
 <tr>
 <th><code>calcPrec</code></th>
@@ -1762,9 +1689,9 @@ Their tiddlers need no changes: a second widget, <code>&lt;$calc&gt;</code>, doe
 For new content, use <code>&lt;$math&gt;</code>.</p>
 <p class="intertitre"><strong>What changes</strong></p>
 <p>The old plugin ships Math.js 2, this one Math.js 15. A few results are written differently:</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-14">
-<table data-tableau="14">
-<caption id="en-tableau-titre-14" class="visuellement-cache">Switching from tiddly-mathjs</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-13">
+<table data-tableau="13">
+<caption id="en-tableau-titre-13" class="visuellement-cache">Switching from tiddly-mathjs</caption>
 <thead>
 <tr>
 <th>Expression</th>
@@ -1835,9 +1762,8 @@ For new content, use <code>&lt;$math&gt;</code>.</p>
 </ul>
 <h2 id="en-version-history">Version history<a class="ancre" href="#en-version-history"><span class="visuellement-cache">Link to section « Version history »</span><span aria-hidden="true">#</span></a></h2>
 <p class="intertitre"><strong>v0.8.0 (2026-12-22)</strong></p>
-<p>New LaTeX shortcuts: the macros <code>&lt;&lt;tex&gt;&gt;</code>, <code>&lt;&lt;formule&gt;&gt;</code>, <code>&lt;&lt;kat&gt;&gt;</code> and their
-variants typeset a formula written by hand. <code>\e</code>, <code>\p</code> and <code>\unit</code> shorten powers
-and units. A <code>tex</code> button, hidden by default, joins the editor toolbar.</p>
+<p>New <code>&lt;&lt;tex&gt;&gt;</code> and <code>&lt;&lt;formule&gt;&gt;</code> macros: they typeset a LaTeX formula written by
+hand, in the text or boxed on its own line. They need the KaTeX plugin.</p>
 <p class="intertitre"><strong>v0.7.0 (2026-12-22)</strong></p>
 <p>New <code>output="raw"</code> value: the result without any formatting, to store it in a
 field or pass it to a filter.</p>
@@ -1955,9 +1881,9 @@ en ligne, avec :</p>
 <li>nombres complexes (<code>2 + 3i</code>, <code>sqrt(-1)</code> → affichés normalement)</li>
 </ul>
 <p class="intertitre"><strong>Opérateurs et symboles Unicode</strong></p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-15">
-<table data-tableau="15">
-<caption id="fr-tableau-titre-15" class="visuellement-cache">Fonctionnalités</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-14">
+<table data-tableau="14">
+<caption id="fr-tableau-titre-14" class="visuellement-cache">Fonctionnalités</caption>
 <thead>
 <tr>
 <th>Symbole</th>
@@ -2052,9 +1978,9 @@ en ligne, avec :</p>
 &lt;$math notation="bin"&gt;42&lt;/$math&gt;                &lt;!-- 0b101010 --&gt;
 &lt;$math notation="hex"&gt;255&lt;/$math&gt;               &lt;!-- 0xff --&gt;</code></pre>
 </div>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-16">
-<table data-tableau="16">
-<caption id="fr-tableau-titre-16" class="visuellement-cache">Fonctionnalités (2)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-15">
+<table data-tableau="15">
+<caption id="fr-tableau-titre-15" class="visuellement-cache">Fonctionnalités (2)</caption>
 <thead>
 <tr>
 <th>Valeur</th>
@@ -2096,9 +2022,9 @@ en ligne, avec :</p>
 <p class="intertitre"><strong>Séparateur décimal</strong></p>
 <p>L'<strong>espace fine insécable (U+202F, NNBSP)</strong> sert toujours de séparateur de milliers,
 conformément à l'ISO 80000-1. Seul le séparateur décimal change :</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-17">
-<table data-tableau="17">
-<caption id="fr-tableau-titre-17" class="visuellement-cache">Fonctionnalités (3)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-16">
+<table data-tableau="16">
+<caption id="fr-tableau-titre-16" class="visuellement-cache">Fonctionnalités (3)</caption>
 <thead>
 <tr>
 <th><code>decimal</code></th>
@@ -2124,9 +2050,9 @@ conformément à l'ISO 80000-1. Seul le séparateur décimal change :</p>
 <p class="intertitre"><strong>Rendu des formules</strong></p>
 <p><code>show="formula"</code> et <code>show="full"</code> composent l'expression. Avec <code>output="katex"</code> (défaut),
 KaTeX en assure le rendu. Avec <code>output="text"</code>, un formateur la convertit en texte brut lisible :</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-18">
-<table data-tableau="18">
-<caption id="fr-tableau-titre-18" class="visuellement-cache">Fonctionnalités (4)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-17">
+<table data-tableau="17">
+<caption id="fr-tableau-titre-17" class="visuellement-cache">Fonctionnalités (4)</caption>
 <thead>
 <tr>
 <th>Saisie</th>
@@ -2192,9 +2118,9 @@ KaTeX en assure le rendu. Avec <code>output="text"</code>, un formateur la conve
 <p class="intertitre"><strong>Validation statique</strong></p>
 <p>Avant toute évaluation, les identifiants inconnus sont détectés, avec une suggestion « did you mean? » fondée sur la distance de Levenshtein (ex. <code>sqt</code> → <code>did you mean "sqrt"?</code>). Les erreurs de syntaxe de mathjs sont reformulées avec leur position (<code>Syntax error at position 4, near ")"</code>). Tous les messages d'erreur sont différés de 200 ms pour éviter le clignotement pendant la frappe.</p>
 <h2 id="fr-attributs">Attributs<a class="ancre" href="#fr-attributs"><span class="visuellement-cache">Lien vers la section « Attributs »</span><span aria-hidden="true">#</span></a></h2>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-19">
-<table data-tableau="19">
-<caption id="fr-tableau-titre-19" class="visuellement-cache">Attributs</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-18">
+<table data-tableau="18">
+<caption id="fr-tableau-titre-18" class="visuellement-cache">Attributs</caption>
 <thead>
 <tr>
 <th>Attribut</th>
@@ -2376,14 +2302,13 @@ vol: pi * r^2 * h</code></pre>
 <p>N'écrivez <strong>pas</strong> <code>5 * e9</code> — cela signifie 5 fois un symbole <code>e9</code> non défini.</p>
 </blockquote>
 <h2 id="fr-raccourcis-latex">Raccourcis LaTeX<a class="ancre" href="#fr-raccourcis-latex"><span class="visuellement-cache">Lien vers la section « Raccourcis LaTeX »</span><span aria-hidden="true">#</span></a></h2>
-<p>Ces macros composent une formule écrite à la main, sans l'évaluer. Contrairement à <code>&lt;$math&gt;</code>, elles ont besoin du plugin KaTeX (<code>$:/plugins/tiddlywiki/katex</code>).</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-20">
-<table data-tableau="20">
-<caption id="fr-tableau-titre-20" class="visuellement-cache">Raccourcis LaTeX</caption>
+<p>Deux macros composent une formule écrite à la main, sans l'évaluer. Contrairement à <code>&lt;$math&gt;</code>, elles ont besoin du plugin KaTeX (<code>$:/plugins/tiddlywiki/katex</code>).</p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-19">
+<table data-tableau="19">
+<caption id="fr-tableau-titre-19" class="visuellement-cache">Raccourcis LaTeX</caption>
 <thead>
 <tr>
 <th>Macro</th>
-<th>Fonte</th>
 <th>Cadre</th>
 <th>Affichage</th>
 </tr>
@@ -2391,96 +2316,24 @@ vol: pi * r^2 * h</code></pre>
 <tbody>
 <tr>
 <td data-cell="0-0"><code>&lt;&lt;tex "…"&gt;&gt;</code></td>
-<td data-cell="0-1">sans empattement</td>
-<td data-cell="0-2">non</td>
-<td data-cell="0-3">dans le texte</td>
+<td data-cell="0-1">non</td>
+<td data-cell="0-2">dans le texte</td>
 </tr>
 <tr>
-<td data-cell="1-0"><code>&lt;&lt;formule2 "…"&gt;&gt;</code></td>
-<td data-cell="1-1">sans empattement</td>
-<td data-cell="1-2">oui</td>
-<td data-cell="1-3">dans le texte</td>
-</tr>
-<tr>
-<td data-cell="2-0"><code>&lt;&lt;formule "…"&gt;&gt;</code></td>
-<td data-cell="2-1">sans empattement</td>
-<td data-cell="2-2">oui</td>
-<td data-cell="2-3">centré, sur sa ligne</td>
-</tr>
-<tr>
-<td data-cell="3-0"><code>&lt;&lt;kat "…"&gt;&gt;</code></td>
-<td data-cell="3-1">sans empattement</td>
-<td data-cell="3-2">non</td>
-<td data-cell="3-3">dans le texte, compact</td>
-</tr>
-<tr>
-<td data-cell="4-0"><code>&lt;&lt;kat1 "…"&gt;&gt;</code></td>
-<td data-cell="4-1">sans empattement</td>
-<td data-cell="4-2">oui</td>
-<td data-cell="4-3">dans le texte, compact</td>
-</tr>
-<tr>
-<td data-cell="5-0"><code>&lt;&lt;kat2 "…"&gt;&gt;</code></td>
-<td data-cell="5-1">calligraphique</td>
-<td data-cell="5-2">non</td>
-<td data-cell="5-3">dans le texte</td>
-</tr>
-<tr>
-<td data-cell="6-0"><code>&lt;&lt;kat3 "…"&gt;&gt;</code></td>
-<td data-cell="6-1">calligraphique</td>
-<td data-cell="6-2">oui</td>
-<td data-cell="6-3">dans le texte</td>
-</tr>
-<tr>
-<td data-cell="7-0"><code>&lt;&lt;kat4 "…"&gt;&gt;</code></td>
-<td data-cell="7-1">calligraphique</td>
-<td data-cell="7-2">non</td>
-<td data-cell="7-3">centré, sur sa ligne</td>
-</tr>
-<tr>
-<td data-cell="8-0"><code>&lt;&lt;kat5 "…"&gt;&gt;</code></td>
-<td data-cell="8-1">calligraphique</td>
-<td data-cell="8-2">oui</td>
-<td data-cell="8-3">centré, sur sa ligne</td>
+<td data-cell="1-0"><code>&lt;&lt;formule "…"&gt;&gt;</code></td>
+<td data-cell="1-1">oui</td>
+<td data-cell="1-2">centré, sur sa ligne</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>LaTeX ignore les espaces ordinaires. Après un chiffre, ces macros gardent l'espace et empêchent la coupure à cet endroit : <code>&lt;&lt;kat "6 000 km"&gt;&gt;</code>.</p>
-<p>Trois commandes fonctionnent aussi dans toute formule KaTeX, <code>$$…$$</code> compris :</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-21">
-<table data-tableau="21">
-<caption id="fr-tableau-titre-21" class="visuellement-cache">Raccourcis LaTeX (2)</caption>
-<thead>
-<tr>
-<th>Commande</th>
-<th>Résultat</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td data-cell="0-0"><code>\e{6}</code></td>
-<td data-cell="0-1">× 10 puissance 6, écrit avec un point</td>
-</tr>
-<tr>
-<td data-cell="1-0"><code>\p{2}</code></td>
-<td data-cell="1-1">puissance 2</td>
-</tr>
-<tr>
-<td data-cell="2-0"><code>\unit{km}</code></td>
-<td data-cell="2-1">espace, puis unité en caractères droits</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><code>\ee</code>, <code>\eee</code>, <code>\pp</code> et <code>\ppp</code> font de même avec 2 ou 3 caractères sans accolades : <code>\ee12</code> équivaut à <code>\e{12}</code>.</p>
-<p>Le bouton <code>tex</code> de l'éditeur entoure la sélection de <code>&lt;&lt;kat "…"&gt;&gt;</code>. Il est masqué par défaut : affichez-le dans le panneau de contrôle, <em>Apparence &gt; Barres d'outils &gt; Barre d'outils de l'Éditeur</em>.</p>
+<p>Les deux emploient une police sans empattement. LaTeX ignore les espaces ordinaires : après un chiffre, ces macros gardent l'espace et empêchent la coupure à cet endroit, comme dans <code>&lt;&lt;tex "6 000 km"&gt;&gt;</code>.</p>
 <h2 id="fr-identifiants-réservés">Identifiants réservés<a class="ancre" href="#fr-identifiants-réservés"><span class="visuellement-cache">Lien vers la section « Identifiants réservés »</span><span aria-hidden="true">#</span></a></h2>
 <p>mathjs prédéfinit deux constantes d'une seule lettre qui ne peuvent pas servir
 de noms de variable sans être écrasées silencieusement :</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-22">
-<table data-tableau="22">
-<caption id="fr-tableau-titre-22" class="visuellement-cache">Identifiants réservés</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-20">
+<table data-tableau="20">
+<caption id="fr-tableau-titre-20" class="visuellement-cache">Identifiants réservés</caption>
 <thead>
 <tr>
 <th>Identifiant</th>
@@ -2507,9 +2360,9 @@ l'expression. Utiliser plutôt des noms sans ambiguïté : <code>euler</code>, <
 standard de JavaScript (~16 chiffres significatifs). Le formateur affiche par
 défaut 6 décimales (valeur par défaut de <code>precision</code>), ce qui suffit déjà à
 masquer la plupart des artefacts du calcul flottant visibles à l'œil :</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-23">
-<table data-tableau="23">
-<caption id="fr-tableau-titre-23" class="visuellement-cache">Précision et performances</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-21">
+<table data-tableau="21">
+<caption id="fr-tableau-titre-21" class="visuellement-cache">Précision et performances</caption>
 <thead>
 <tr>
 <th>Expression</th>
@@ -2535,9 +2388,9 @@ masquer la plupart des artefacts du calcul flottant visibles à l'œil :</p>
 <p class="intertitre"><strong>Quand utiliser BigNumber</strong></p>
 <p>Ne passer à un mode de précision BigNumber que lorsque float produit un
 <strong>résultat visiblement faux</strong> que le plafond de précision par défaut ne peut pas corriger :</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-24">
-<table data-tableau="24">
-<caption id="fr-tableau-titre-24" class="visuellement-cache">Précision et performances (2)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-22">
+<table data-tableau="22">
+<caption id="fr-tableau-titre-22" class="visuellement-cache">Précision et performances (2)</caption>
 <thead>
 <tr>
 <th>Situation</th>
@@ -2569,9 +2422,9 @@ masquer la plupart des artefacts du calcul flottant visibles à l'œil :</p>
 </table>
 </div>
 <p class="intertitre"><strong>Modes de précision de calcul</strong></p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-25">
-<table data-tableau="25">
-<caption id="fr-tableau-titre-25" class="visuellement-cache">Précision et performances (3)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-23">
+<table data-tableau="23">
+<caption id="fr-tableau-titre-23" class="visuellement-cache">Précision et performances (3)</caption>
 <thead>
 <tr>
 <th><code>calcPrec</code></th>
@@ -2616,9 +2469,9 @@ ne fait que réduire les erreurs d'arrondi dans les étapes intermédiaires.</p>
 <p><strong>Nombre de chiffres BigNumber et bits :</strong><br><code>calcPrec="64"</code> signifie 64 <em>chiffres décimaux significatifs</em> (~213 bits), et non 64 bits.<br><code>calcPrec="128"</code> correspond à ~425 bits. Ne pas confondre avec les largeurs en bits de l'IEEE 754.</p>
 </blockquote>
 <p class="intertitre"><strong>Précision d'affichage par défaut</strong></p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-26">
-<table data-tableau="26">
-<caption id="fr-tableau-titre-26" class="visuellement-cache">Précision et performances (4)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-24">
+<table data-tableau="24">
+<caption id="fr-tableau-titre-24" class="visuellement-cache">Précision et performances (4)</caption>
 <thead>
 <tr>
 <th>Notation</th>
@@ -2656,9 +2509,9 @@ ne fait que réduire les erreurs d'arrondi dans les étapes intermédiaires.</p>
 </table>
 </div>
 <p class="intertitre"><strong>Seuils de performance (mesurés sur V8/Node.js)</strong></p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-27">
-<table data-tableau="27">
-<caption id="fr-tableau-titre-27" class="visuellement-cache">Précision et performances (5)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-25">
+<table data-tableau="25">
+<caption id="fr-tableau-titre-25" class="visuellement-cache">Précision et performances (5)</caption>
 <thead>
 <tr>
 <th><code>calcPrec</code></th>
@@ -2727,9 +2580,9 @@ Ses tiddlers n'ont pas besoin d'être modifiés : un second widget, <code>&lt;$c
 Pour un nouveau contenu, utiliser <code>&lt;$math&gt;</code>.</p>
 <p class="intertitre"><strong>Ce qui change</strong></p>
 <p>L'ancien plugin contient Math.js 2, celui-ci Math.js 15. Quelques résultats s'écrivent autrement :</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-28">
-<table data-tableau="28">
-<caption id="fr-tableau-titre-28" class="visuellement-cache">Remplacer tiddly-mathjs</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-26">
+<table data-tableau="26">
+<caption id="fr-tableau-titre-26" class="visuellement-cache">Remplacer tiddly-mathjs</caption>
 <thead>
 <tr>
 <th>Expression</th>
@@ -2800,9 +2653,8 @@ Pour un nouveau contenu, utiliser <code>&lt;$math&gt;</code>.</p>
 </ul>
 <h2 id="fr-historique-des-versions">Historique des versions<a class="ancre" href="#fr-historique-des-versions"><span class="visuellement-cache">Lien vers la section « Historique des versions »</span><span aria-hidden="true">#</span></a></h2>
 <p class="intertitre"><strong>v0.8.0 (2026-12-22)</strong></p>
-<p>Nouveaux raccourcis LaTeX : les macros <code>&lt;&lt;tex&gt;&gt;</code>, <code>&lt;&lt;formule&gt;&gt;</code>, <code>&lt;&lt;kat&gt;&gt;</code> et leurs
-variantes composent une formule écrite à la main. <code>\e</code>, <code>\p</code> et <code>\unit</code> abrègent
-puissances et unités. Un bouton <code>tex</code>, masqué par défaut, rejoint la barre de l'éditeur.</p>
+<p>Nouvelles macros <code>&lt;&lt;tex&gt;&gt;</code> et <code>&lt;&lt;formule&gt;&gt;</code> : elles composent une formule LaTeX écrite
+à la main, dans le texte ou encadrée sur sa ligne. Elles ont besoin du plugin KaTeX.</p>
 <p class="intertitre"><strong>v0.7.0 (2026-12-22)</strong></p>
 <p>Nouvelle valeur <code>output="raw"</code> : le résultat sans aucune mise en forme, pour l'enregistrer dans un champ
 ou le passer à un filtre.</p>

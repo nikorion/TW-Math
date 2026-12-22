@@ -2,26 +2,14 @@ title: $:/plugins/nikorion/math/macros/katex
 tags: $:/tags/Global
 
 <!--
-Shortcuts for LaTeX formulas written by hand, on top of the <$latex> widget of
-the KaTeX plugin (required here, unlike for <$math>). Two families:
-  tex, formule, formule2   sans serif
-  kat, kat1 to kat5        kat, kat1: sans serif; kat2 to kat5: calligraphic
-Odd kat numbers are boxed; formule, kat4 and kat5 are centred on their own line.
+Two shortcuts for LaTeX formulas written by hand, on top of the <$latex> widget
+of the KaTeX plugin (required here, unlike for <$math>), both in sans serif:
+  tex      in the text
+  formule  boxed, centred on its own line
 A space after a digit becomes a TeX non-breaking space (~): TeX drops plain
 spaces in math mode, so 6 000 km would print 6000km.
-The two families do not look for the same spaces: existing tiddlers depend on
-both results, do not merge them.
 -->
 \procedure nk-math-digit-space() (\d)\s
-\procedure nk-math-digit-space-unit() (\d)\s(?:(\d)|([a-zA-Z€µ]+))
 
 \procedure tex(expression) <$latex text={{{ [<expression>search-replace:gi:regexp<nk-math-digit-space>,[$1~]addprefix[\displaystyle \mathsf{]addsuffix[}]] }}}/>
 \procedure formule(expression) <$latex text={{{ [<expression>search-replace:gi:regexp<nk-math-digit-space>,[$1~]addprefix[\displaystyle \boxed{\mathsf{]addsuffix[}}]] }}} displayMode="true"/>
-\procedure formule2(expression) <$latex text={{{ [<expression>search-replace:gi:regexp<nk-math-digit-space>,[$1~]addprefix[\displaystyle \boxed{\mathsf{]addsuffix[}}]] }}}/>
-
-\procedure kat(expression) <$latex text={{{ [<expression>search-replace:gi:regexp<nk-math-digit-space-unit>,[$1~$2$3]addprefix[\textstyle \mathsf{]addsuffix[}]] }}}/>
-\procedure kat1(expression) <$latex text={{{ [<expression>search-replace:gi:regexp<nk-math-digit-space-unit>,[$1~$2$3]addprefix[\boxed{\textstyle \mathsf{]addsuffix[}}]] }}}/>
-\procedure kat2(expression) <$latex text={{{ [<expression>search-replace:gi:regexp<nk-math-digit-space-unit>,[$1~$2$3]addprefix[\displaystyle \mathcal{]addsuffix[}]] }}}/>
-\procedure kat3(expression) <$latex text={{{ [<expression>search-replace:gi:regexp<nk-math-digit-space-unit>,[$1~$2$3]addprefix[\boxed{\displaystyle \mathcal{]addsuffix[}}]] }}}/>
-\procedure kat4(expression) <$latex text={{{ [<expression>search-replace:gi:regexp<nk-math-digit-space-unit>,[$1~$2$3]addprefix[\mathcal{]addsuffix[}]] }}} displayMode="true"/>
-\procedure kat5(expression) <$latex text={{{ [<expression>search-replace:gi:regexp<nk-math-digit-space-unit>,[$1~$2$3]addprefix[\boxed{\mathcal{]addsuffix[}}]] }}} displayMode="true"/>
