@@ -261,6 +261,36 @@ La notation standard `5e9`, `1.5e-3`, `2.5e+6` est entièrement prise en charge.
 
 > N'écrivez **pas** `5 * e9` — cela signifie 5 fois un symbole `e9` non défini.
 
+## Raccourcis LaTeX
+
+Ces macros composent une formule écrite à la main, sans l'évaluer. Contrairement à `<$math>`, elles ont besoin du plugin KaTeX (`$:/plugins/tiddlywiki/katex`).
+
+| Macro | Fonte | Cadre | Affichage |
+|---|---|---|---|
+| `<<tex "…">>` | sans empattement | non | dans le texte |
+| `<<formule2 "…">>` | sans empattement | oui | dans le texte |
+| `<<formule "…">>` | sans empattement | oui | centré, sur sa ligne |
+| `<<kat "…">>` | sans empattement | non | dans le texte, compact |
+| `<<kat1 "…">>` | sans empattement | oui | dans le texte, compact |
+| `<<kat2 "…">>` | calligraphique | non | dans le texte |
+| `<<kat3 "…">>` | calligraphique | oui | dans le texte |
+| `<<kat4 "…">>` | calligraphique | non | centré, sur sa ligne |
+| `<<kat5 "…">>` | calligraphique | oui | centré, sur sa ligne |
+
+LaTeX ignore les espaces ordinaires. Après un chiffre, ces macros gardent l'espace et empêchent la coupure à cet endroit : `<<kat "6 000 km">>`.
+
+Trois commandes fonctionnent aussi dans toute formule KaTeX, `$$…$$` compris :
+
+| Commande | Résultat |
+|---|---|
+| `\e{6}` | × 10 puissance 6, écrit avec un point |
+| `\p{2}` | puissance 2 |
+| `\unit{km}` | espace, puis unité en caractères droits |
+
+`\ee`, `\eee`, `\pp` et `\ppp` font de même avec 2 ou 3 caractères sans accolades : `\ee12` équivaut à `\e{12}`.
+
+Le bouton `tex` de l'éditeur entoure la sélection de `<<kat "…">>`. Il est masqué par défaut : affichez-le dans le panneau de contrôle, *Apparence > Barres d'outils > Barre d'outils de l'Éditeur*.
+
 ## Identifiants réservés
 
 mathjs prédéfinit deux constantes d'une seule lettre qui ne peuvent pas servir
@@ -423,6 +453,12 @@ Les noms `eval`, `eye`, `typeof` et `var`, changés depuis dans Math.js, restent
 - outils de profilage des performances
 
 ## Historique des versions
+
+**v0.8.0 (2026-12-22)**
+
+Nouveaux raccourcis LaTeX : les macros `<<tex>>`, `<<formule>>`, `<<kat>>` et leurs
+variantes composent une formule écrite à la main. `\e`, `\p` et `\unit` abrègent
+puissances et unités. Un bouton `tex`, masqué par défaut, rejoint la barre de l'éditeur.
 
 **v0.7.0 (2026-12-22)**
 

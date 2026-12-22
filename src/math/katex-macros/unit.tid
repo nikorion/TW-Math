@@ -1,0 +1,6 @@
+title: $:/plugins/nikorion/math/katex-macros/unit
+tags: $:/tags/KaTeX/Macro
+caption: \unit#1
+type: text/plain
+
+~\textsf{#1}

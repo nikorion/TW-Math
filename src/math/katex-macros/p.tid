@@ -1,0 +1,6 @@
+title: $:/plugins/nikorion/math/katex-macros/p
+tags: $:/tags/KaTeX/Macro
+caption: \p#1
+type: text/plain
+
+^{#1}

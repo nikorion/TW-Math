@@ -1,6 +1,7 @@
 title: $:/plugins/nikorion/math/language/fr-FR/history
 type: text/vnd.tiddlywiki
 
+* ''0.8.0'' (2026-12-22) -- Nouveaux raccourcis LaTeX : `<<tex>>`, `<<formule>>`, `<<formule2>>`, `<<kat>>` et `<<kat1>>` à `<<kat5>>` composent une formule écrite à la main, `\e`, `\p` et `\unit` abrègent puissances et unités, et un bouton `tex` (masqué par défaut) rejoint la barre de l’éditeur. Ils ont besoin du plugin KaTeX.
 * ''0.7.0'' (2026-12-22) -- Nouvelle valeur `output="raw"` : le résultat sans aucune mise en forme (point décimal, pas de séparateur de milliers, pas d’arrondi), pour l’enregistrer dans un champ ou le passer à un filtre.
 * ''0.7.0'' (2026-12-22) -- Nouveau widget `<$calc>`, compatible avec tiddly-mathjs : ce plugin peut être remplacé sans modifier un seul tiddler. Il reste inactif tant que tiddly-mathjs est activé.
 * ''0.7.0'' (2026-12-22) -- Correction : entre les arguments d’une fonction ou les éléments d’une matrice, une virgule suivie de trois chiffres n’est plus lue comme un séparateur de milliers. `max(1,500)` donnait `1500`, `pow(2,100)` échouait.

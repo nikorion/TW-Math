@@ -260,6 +260,36 @@ Standard `5e9`, `1.5e-3`, `2.5e+6` notation is fully supported.
 
 > Do **not** write `5 * e9` — that means 5 times an undefined symbol `e9`.
 
+## LaTeX shortcuts
+
+These macros typeset a formula written by hand, without evaluating it. Unlike `<$math>`, they need the KaTeX plugin (`$:/plugins/tiddlywiki/katex`).
+
+| Macro | Font | Box | Display |
+|---|---|---|---|
+| `<<tex "…">>` | sans serif | no | in the text |
+| `<<formule2 "…">>` | sans serif | yes | in the text |
+| `<<formule "…">>` | sans serif | yes | centred, own line |
+| `<<kat "…">>` | sans serif | no | in the text, compact |
+| `<<kat1 "…">>` | sans serif | yes | in the text, compact |
+| `<<kat2 "…">>` | calligraphic | no | in the text |
+| `<<kat3 "…">>` | calligraphic | yes | in the text |
+| `<<kat4 "…">>` | calligraphic | no | centred, own line |
+| `<<kat5 "…">>` | calligraphic | yes | centred, own line |
+
+LaTeX ignores plain spaces. After a digit, these macros keep the space and prevent a line break there: `<<kat "6 000 km">>`.
+
+Three commands also work in every KaTeX formula, `$$…$$` included:
+
+| Command | Result |
+|---|---|
+| `\e{6}` | × 10 to the power of 6, written with a dot |
+| `\p{2}` | power of 2 |
+| `\unit{km}` | space, then upright unit |
+
+`\ee`, `\eee`, `\pp` and `\ppp` do the same with 2 or 3 characters without braces: `\ee12` is `\e{12}`.
+
+The `tex` button of the editor wraps the selection in `<<kat "…">>`. It is hidden by default: show it in the control panel, *Appearance > Toolbars > Editor Toolbar*.
+
 ## Reserved identifiers
 
 mathjs pre-defines two single-letter constants that cannot be used as variable
@@ -422,6 +452,12 @@ The names `eval`, `eye`, `typeof` and `var`, since renamed in Math.js, still wor
 - performance profiling tools
 
 ## Version history
+
+**v0.8.0 (2026-12-22)**
+
+New LaTeX shortcuts: the macros `<<tex>>`, `<<formule>>`, `<<kat>>` and their
+variants typeset a formula written by hand. `\e`, `\p` and `\unit` shorten powers
+and units. A `tex` button, hidden by default, joins the editor toolbar.
 
 **v0.7.0 (2026-12-22)**
 

@@ -1,0 +1,6 @@
+title: $:/plugins/nikorion/math/katex-macros/ppp
+tags: $:/tags/KaTeX/Macro
+caption: \ppp#1#2#3
+type: text/plain
+
+^{#1#2#3}
