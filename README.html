@@ -54,7 +54,7 @@
   --police-code: "Cascadia Code", "JetBrains Mono", "Fira Code", ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
 
   --mesure: 33.3em; /* en em : suit la taille du texte ; <= 80 caractères sur les lignes les plus denses (WCAG 1.4.8 AAA, mesuré) */
-  --mesure-large: 54em; /* tableaux et blocs de code : plus large que le texte courant (ne s'applique qu'à eux, jamais au texte) */
+  --mesure-large: 54em; /* plafond de la liste « Sources » seulement : tableaux et code vont jusqu'à la marge droite de la page */
   --sommaire-largeur: 18rem; /* même largeur masquable (panneau superposé) ou non (posé en marge) */
   --rayon: 0.75rem;
   --rayon-petit: 0.4rem;
@@ -966,7 +966,7 @@
 <div class="grille corps">
 <nav class="sommaire" aria-labelledby="en-sommaire-titre">
 <h2 id="en-sommaire-titre">Contents</h2>
-<ol><li><a href="#en-overview">Overview</a></li><li><a href="#en-features">Features</a></li><li><a href="#en-attributes">Attributes</a></li><li><a href="#en-usage">Usage</a></li><li><a href="#en-reserved-identifiers">Reserved identifiers</a></li><li><a href="#en-precision-and-performance">Precision and performance</a></li><li><a href="#en-installation">Installation</a></li><li><a href="#en-links">Links</a></li><li><a href="#en-technical-notes">Technical notes</a></li><li><a href="#en-limitations">Limitations</a></li><li><a href="#en-roadmap">Roadmap</a></li><li><a href="#en-version-history">Version history</a></li><li><a href="#en-credits">Credits</a></li><li><a href="#en-development">Development</a><details name="sommaire-groupe-en"><summary aria-label="Subsections of Development"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></summary><ol><li><a href="#en-updating-mathjs">Updating Math.js</a></li></ol></details></li><li><a href="#en-license">License</a></li></ol>
+<ol><li><a href="#en-overview">Overview</a></li><li><a href="#en-features">Features</a></li><li><a href="#en-attributes">Attributes</a></li><li><a href="#en-usage">Usage</a></li><li><a href="#en-reserved-identifiers">Reserved identifiers</a></li><li><a href="#en-precision-and-performance">Precision and performance</a></li><li><a href="#en-installation">Installation</a></li><li><a href="#en-switching-from-tiddly-mathjs">Switching from tiddly-mathjs</a></li><li><a href="#en-links">Links</a></li><li><a href="#en-technical-notes">Technical notes</a></li><li><a href="#en-limitations">Limitations</a></li><li><a href="#en-roadmap">Roadmap</a></li><li><a href="#en-version-history">Version history</a></li><li><a href="#en-credits">Credits</a></li><li><a href="#en-development">Development</a><details name="sommaire-groupe-en"><summary aria-label="Subsections of Development"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></summary><ol><li><a href="#en-updating-mathjs">Updating Math.js</a></li></ol></details></li><li><a href="#en-license">License</a></li></ol>
 </nav>
 <main id="en-contenu" tabindex="-1" aria-label="English">
 <article class="prose">
@@ -1242,9 +1242,9 @@ KaTeX renders it. With <code>output="text"</code>, a pretty-printer converts it 
 <tbody>
 <tr>
 <td data-cell="0-0"><code>output</code></td>
-<td data-cell="0-1"><code>katex</code> · <code>text</code></td>
+<td data-cell="0-1"><code>katex</code> · <code>text</code> · <code>raw</code></td>
 <td data-cell="0-2"><code>katex</code></td>
-<td data-cell="0-3">Rendering backend — KaTeX or plain text</td>
+<td data-cell="0-3">Rendering backend — KaTeX, plain text, or the result without any formatting</td>
 </tr>
 <tr>
 <td data-cell="1-0"><code>show</code></td>
@@ -1260,9 +1260,9 @@ KaTeX renders it. With <code>output="text"</code>, a pretty-printer converts it 
 </tr>
 <tr>
 <td data-cell="3-0"><code>decimal</code></td>
-<td data-cell="3-1"><code>point</code> · <code>comma</code></td>
-<td data-cell="3-2"><code>point</code></td>
-<td data-cell="3-3">Decimal separator — <code>point</code> (1.5) or <code>comma</code> (1,5). Thousands separator is always NNBSP.</td>
+<td data-cell="3-1"><code>auto</code> · <code>point</code> · <code>comma</code></td>
+<td data-cell="3-2"><code>auto</code></td>
+<td data-cell="3-3">Decimal separator — <code>auto</code> (follows the wiki language), <code>point</code> (1.5) or <code>comma</code> (1,5). Thousands separator is always NNBSP.</td>
 </tr>
 <tr>
 <td data-cell="4-0"><code>notation</code></td>
@@ -1339,9 +1339,18 @@ error message.</p>
 <div class="code-tete"><span class="code-gauche" id="en-code-6-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-6-b" data-copier="" hidden aria-labelledby="en-code-6-b code-6-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
 <pre tabindex="0"><code>&lt;$math output="text" show="formula"&gt;pi * r^2&lt;/$math&gt;</code></pre>
 </div>
-<p class="intertitre"><strong>Notation</strong></p>
+<p class="intertitre"><strong>Store a result in a field</strong></p>
+<p><code>output="raw"</code> gives the result as computed: decimal point in every language, no thousands separator, no rounding.
+A field or a filter operator such as <code>precision[]</code> can then read it, which <code>1.25664 × 10⁵</code> does not allow.</p>
 <div class="code" role="group" aria-labelledby="en-code-7-l">
 <div class="code-tete"><span class="code-gauche" id="en-code-7-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-7-b" data-copier="" hidden aria-labelledby="en-code-7-b code-7-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code>&lt;$wikify name="area" text="&lt;$math output='raw'&gt;pi * {{!!radius}}^2&lt;/$math&gt;"&gt;
+&lt;$button&gt;&lt;$action-setfield area=&lt;&lt;area&gt;&gt;/&gt;Store the area&lt;/$button&gt;
+&lt;/$wikify&gt;</code></pre>
+</div>
+<p class="intertitre"><strong>Notation</strong></p>
+<div class="code" role="group" aria-labelledby="en-code-8-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-8-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-8-b" data-copier="" hidden aria-labelledby="en-code-8-b code-8-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
 <pre tabindex="0"><code>&lt;$math notation="scientific"&gt;0.00000012&lt;/$math&gt;
 &lt;$math notation="engineering" decimal="comma"&gt;1234567&lt;/$math&gt;
 &lt;$math notation="fixed" precision="2"&gt;3.14159&lt;/$math&gt;
@@ -1351,34 +1360,34 @@ error message.</p>
 </div>
 <p>For <code>bin</code>, <code>oct</code>, and <code>hex</code>: <code>decimal</code> and <code>precision</code> are ignored. Non-integer values are truncated silently (<code>3.7</code> → <code>3</code>). Unit results produce an error — use <code>number(expr, unit)</code> to extract the numeric value first.</p>
 <p class="intertitre"><strong>Silence errors</strong></p>
-<div class="code" role="group" aria-labelledby="en-code-8-l">
-<div class="code-tete"><span class="code-gauche" id="en-code-8-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-8-b" data-copier="" hidden aria-labelledby="en-code-8-b code-8-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<div class="code" role="group" aria-labelledby="en-code-9-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-9-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-9-b" data-copier="" hidden aria-labelledby="en-code-9-b code-9-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
 <pre tabindex="0"><code>&lt;$math silence="yes"&gt;bad expression&lt;/$math&gt;</code></pre>
 </div>
 <p>Renders nothing on error instead of showing an error message.</p>
 <p class="intertitre"><strong>Calculation precision</strong></p>
-<div class="code" role="group" aria-labelledby="en-code-9-l">
-<div class="code-tete"><span class="code-gauche" id="en-code-9-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-9-b" data-copier="" hidden aria-labelledby="en-code-9-b code-9-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<div class="code" role="group" aria-labelledby="en-code-10-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-10-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-10-b" data-copier="" hidden aria-labelledby="en-code-10-b code-10-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
 <pre tabindex="0"><code>&lt;$math calcPrec="64"&gt;1e13 + 1.23456789 - 1e13&lt;/$math&gt;</code></pre>
 </div>
 <p>See the <a href="#en-precision-and-performance">precision and performance</a> section for
 when to use each mode.</p>
 <p class="intertitre"><strong>Variable scope — <code>scope</code> attribute</strong></p>
 <p class="intertitre"><strong>Tiddler mode</strong></p>
-<div class="code" role="group" aria-labelledby="en-code-10-l">
-<div class="code-tete"><span class="code-gauche" id="en-code-10-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-10-b" data-copier="" hidden aria-labelledby="en-code-10-b code-10-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<div class="code" role="group" aria-labelledby="en-code-11-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-11-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-11-b" data-copier="" hidden aria-labelledby="en-code-11-b code-11-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
 <pre tabindex="0"><code>&lt;$math scope="MyVars"&gt;pi * r^2&lt;/$math&gt;</code></pre>
 </div>
 <p><code>MyVars</code> is a tiddler with one <code>name: expression</code> per line, evaluated in order:</p>
-<div class="code" role="group" aria-labelledby="en-code-11-l">
-<div class="code-tete"><span class="code-gauche" id="en-code-11-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-11-b" data-copier="" hidden aria-labelledby="en-code-11-b code-11-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<div class="code" role="group" aria-labelledby="en-code-12-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-12-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-12-b" data-copier="" hidden aria-labelledby="en-code-12-b code-12-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
 <pre tabindex="0"><code>r: 5
 h: 10
 vol: pi * r^2 * h</code></pre>
 </div>
 <p class="intertitre"><strong>Inline mode</strong></p>
-<div class="code" role="group" aria-labelledby="en-code-12-l">
-<div class="code-tete"><span class="code-gauche" id="en-code-12-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-12-b" data-copier="" hidden aria-labelledby="en-code-12-b code-12-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<div class="code" role="group" aria-labelledby="en-code-13-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-13-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-13-b" data-copier="" hidden aria-labelledby="en-code-13-b code-13-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
 <pre tabindex="0"><code>&lt;$math scope="{r: 3, h: 10}"&gt;pi * r^2 * h&lt;/$math&gt;</code></pre>
 </div>
 <p>Key rules:</p>
@@ -1389,8 +1398,8 @@ vol: pi * r^2 * h</code></pre>
 <li><code>math.unit(5 cm)</code> is auto-quoted — write it without inner quotes</li>
 </ul>
 <p class="intertitre"><strong>Units</strong></p>
-<div class="code" role="group" aria-labelledby="en-code-13-l">
-<div class="code-tete"><span class="code-gauche" id="en-code-13-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-13-b" data-copier="" hidden aria-labelledby="en-code-13-b code-13-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<div class="code" role="group" aria-labelledby="en-code-14-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-14-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Text</span></span><button type="button" class="copier" id="en-code-14-b" data-copier="" hidden aria-labelledby="en-code-14-b code-14-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
 <pre tabindex="0"><code>&lt;$math&gt;9.81 m/s^2 * 80 kg&lt;/$math&gt;
 &lt;$math&gt;460 V * 20 A * 30 days to kWh&lt;/$math&gt;
 &lt;$math&gt;100 degF to degC&lt;/$math&gt;
@@ -1640,10 +1649,67 @@ within this limit.</p>
 <blockquote>
 <p>KaTeX (<code>$:/plugins/tiddlywiki/katex</code>) is optional — the widget falls back to plain text automatically if absent.</p>
 </blockquote>
+<h2 id="en-switching-from-tiddly-mathjs">Switching from tiddly-mathjs<a class="ancre" href="#en-switching-from-tiddly-mathjs"><span class="visuellement-cache">Link to section « Switching from tiddly-mathjs »</span><span aria-hidden="true">#</span></a></h2>
+<p>Wikis that use the <a href="https://github.com/mklauber/tiddly-mathjs" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">tiddly-mathjs</span></span></a> plugin by mklauber (<code>$:/plugins/mklauber/math.js</code>) can replace it with this one.
+Their tiddlers need no changes: a second widget, <code>&lt;$calc&gt;</code>, does the same job as the original.</p>
+<ol>
+<li>Install Math.</li>
+<li>Disable or delete <code>$:/plugins/mklauber/math.js</code>.</li>
+<li>Save and reload the wiki.</li>
+</ol>
+<p>While the old plugin is active, it keeps <code>&lt;$calc&gt;</code> and this plugin leaves it alone. <code>&lt;$math&gt;</code> works in both cases.</p>
+<p><code>&lt;$calc&gt;</code> is there for existing content: it outputs the result as computed, without KaTeX, a decimal comma or the <code>&lt;$math&gt;</code> settings.
+For new content, use <code>&lt;$math&gt;</code>.</p>
+<p class="intertitre"><strong>What changes</strong></p>
+<p>The old plugin ships Math.js 2, this one Math.js 15. A few results are written differently:</p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="en-tableau-titre-12">
+<table data-tableau="12">
+<caption id="en-tableau-titre-12" class="visuellement-cache">Switching from tiddly-mathjs</caption>
+<thead>
+<tr>
+<th>Expression</th>
+<th>tiddly-mathjs</th>
+<th>Math</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-cell="0-0"><code>log10(1000)</code></td>
+<td data-cell="0-1"><code>2.9999999999999996</code></td>
+<td data-cell="0-2"><code>3</code></td>
+</tr>
+<tr>
+<td data-cell="1-0"><code>5 m / 2 s</code></td>
+<td data-cell="1-1"><code>2.5 m s</code></td>
+<td data-cell="1-2"><code>2.5 m / s</code></td>
+</tr>
+<tr>
+<td data-cell="2-0"><code>1000 m</code></td>
+<td data-cell="2-1"><code>1 km</code></td>
+<td data-cell="2-2"><code>1000 m</code></td>
+</tr>
+<tr>
+<td data-cell="3-0"><code>fraction(1,3)</code></td>
+<td data-cell="3-1"><code>0.3333333333333333</code></td>
+<td data-cell="3-2"><code>0.(3)</code></td>
+</tr>
+<tr>
+<td data-cell="4-0"><code>round(-2.5)</code></td>
+<td data-cell="4-1"><code>-2</code></td>
+<td data-cell="4-2"><code>-3</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The names <code>eval</code>, <code>eye</code>, <code>typeof</code> and <code>var</code>, since renamed in Math.js, still work in <code>&lt;$calc&gt;</code>.</p>
+<div class="alerte alerte-warning" role="note" aria-label="Warning">
+<div class="alerte-titre"><svg class="alerte-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"></path><path d="M12 10v4M12 17h.01"></path></svg>Warning</div>
+<p>A JavaScript macro that loads <code>$:/plugins/mklauber/math.js/math.js</code> stops working without the old plugin, and TiddlyWiki reports an error at startup. Update or delete it before you reload the wiki.</p>
+</div>
 <h2 id="en-links">Links<a class="ancre" href="#en-links"><span class="visuellement-cache">Link to section « Links »</span><span aria-hidden="true">#</span></a></h2>
 <ul>
 <li>GitHub: <a href="https://github.com/nikorion/TW-Math" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">https://github.com/nikorion/TW-Math</span></span></a></li>
-<li>Live demo: soon</li>
+<li>Live demo: <a href="https://nikorion.github.io/TW-Math/" class="externe avec-fin" rel="noopener"><span class="mot-fin">https://nikorion.github.io/TW-Math/</span></a></li>
 </ul>
 <h2 id="en-technical-notes">Technical notes<a class="ancre" href="#en-technical-notes"><span class="visuellement-cache">Link to section « Technical notes »</span><span aria-hidden="true">#</span></a></h2>
 <ul>
@@ -1668,6 +1734,14 @@ within this limit.</p>
 <li>performance profiling tools</li>
 </ul>
 <h2 id="en-version-history">Version history<a class="ancre" href="#en-version-history"><span class="visuellement-cache">Link to section « Version history »</span><span aria-hidden="true">#</span></a></h2>
+<p class="intertitre"><strong>v0.7.0 (2026-12-22)</strong></p>
+<p>New <code>output="raw"</code> value: the result without any formatting, to store it in a
+field or pass it to a filter.</p>
+<p>New <code>&lt;$calc&gt;</code> widget, compatible with tiddly-mathjs: that plugin can be replaced
+without editing any tiddler. It stays inactive while tiddly-mathjs is enabled.</p>
+<p>Fix: a comma followed by three digits was always read as a thousands separator.
+<code>max(1,500)</code> gave <code>1500</code> and <code>pow(2,100)</code> failed. Between the arguments of a
+function or the elements of a matrix, it now separates the values.</p>
 <p class="intertitre"><strong>v0.5.0 (2026-07-02)</strong></p>
 <p><strong>Breaking change:</strong> the widget is now <code>&lt;$math&gt;</code> instead of <code>&lt;$calc&gt;</code>. Update
 all wikitext using the plugin.</p>
@@ -1712,16 +1786,16 @@ see SVG Repo terms of use.</p>
 review, refactoring, and documentation.</p>
 <h2 id="en-development">Development<a class="ancre" href="#en-development"><span class="visuellement-cache">Link to section « Development »</span><span aria-hidden="true">#</span></a></h2>
 <p>Clone <a href="https://github.com/nikorion/tw-dev" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">tw-dev</span></span></a> next to this repository: <code>pnpm dev</code> runs it, and it links by itself the nikorion plugins the dev wiki loads — from clones sitting next to this one (<code>../TW-Math</code>…), so your edits to them are live, otherwise from a read-only copy it fetches from GitHub. No symlink, no <code>TIDDLYWIKI_PLUGIN_PATH</code>, no admin rights. <code>pnpm build</code> alone still needs <code>TIDDLYWIKI_PLUGIN_PATH</code>: point it to <code>../tw-dev/.state/TW-Math/plugins</code>, created by <code>pnpm dev</code>.</p>
-<div class="code" role="group" aria-labelledby="en-code-14-l">
-<div class="code-tete"><span class="code-gauche" id="en-code-14-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Terminal</span></span><button type="button" class="copier" id="en-code-14-b" data-copier="" hidden aria-labelledby="en-code-14-b code-14-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<div class="code" role="group" aria-labelledby="en-code-15-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-15-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Terminal</span></span><button type="button" class="copier" id="en-code-15-b" data-copier="" hidden aria-labelledby="en-code-15-b code-15-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
 <pre tabindex="0"><code class="hljs language-sh"><span class="hljs-commande">pnpm</span> install
 <span class="hljs-commande">pnpm</span> dev     <span class="hljs-comment"># dev wiki + hot reload; the URL (random free port) is printed on start</span>
 <span class="hljs-commande">pnpm</span> build   <span class="hljs-comment"># dist/TW-Math-Plugin.json + docs/ (demo wiki, published by CI)</span></code></pre>
 </div>
 <h3 id="en-updating-mathjs">Updating Math.js<a class="ancre" href="#en-updating-mathjs"><span class="visuellement-cache">Link to section « Updating Math.js »</span><span aria-hidden="true">#</span></a></h3>
 <p><code>src/math/modules/math.min.js</code> is a vendored, committed copy of Math.js's prebuilt browser bundle: <code>pnpm dev</code> and <code>pnpm build</code> never rebuild it. To pick up a new Math.js release:</p>
-<div class="code" role="group" aria-labelledby="en-code-15-l">
-<div class="code-tete"><span class="code-gauche" id="en-code-15-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Terminal</span></span><button type="button" class="copier" id="en-code-15-b" data-copier="" hidden aria-labelledby="en-code-15-b code-15-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<div class="code" role="group" aria-labelledby="en-code-16-l">
+<div class="code-tete"><span class="code-gauche" id="en-code-16-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Terminal</span></span><button type="button" class="copier" id="en-code-16-b" data-copier="" hidden aria-labelledby="en-code-16-b code-16-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
 <pre tabindex="0"><code class="hljs language-sh"><span class="hljs-commande">pnpm</span> update:mathjs</code></pre>
 </div>
 <p>This chains three steps. <code>pnpm update mathjs --latest</code> bumps the <code>mathjs</code> dev dependency. <code>pnpm vendor:mathjs</code> then copies <code>node_modules/mathjs/lib/browser/math.js</code> into <code>math.min.js</code>, with the TiddlyWiki module header on top and the licence banners inlined, and updates the Math.js version line of both <code>licence.tid</code> files. Finally, <code>pnpm build</code> checks that the plugin still builds. The vendoring script stops with an error if the shape of the bundle changes, so a new release is never vendored blindly. Check the widget in the dev wiki afterwards.</p>
@@ -1732,7 +1806,7 @@ review, refactoring, and documentation.</p>
 </div>
 <footer class="pied" aria-label="English">
 <div class="grille">
-<p>Page generated from <code>README.md</code> · <time datetime="2026-12-04">December 4, 2026</time> · <a href="#en-contenu">Back to top</a></p>
+<p>Page generated from <code>README.md</code> · <time datetime="2026-12-22">December 22, 2026</time> · <a href="#en-contenu">Back to top</a></p>
 <ul class="normes" aria-label="Standards and conventions followed"><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a1.8 1.8 0 1 0 0-.01M5 8.5l7 1.5 7-1.5M12 10v4.5M9 20l3-5.5 3 5.5"></path></svg><span class="norme-libelle">WCAG 2.2 AA: no violation detected by axe-core (automated check, not exhaustive)</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"></path></svg><span class="norme-libelle">Valid HTML: html-validate, recommended rules, 0 errors</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4-2.6M22 8.8a15 15 0 0 0-8-3.7M5 12.9a10 10 0 0 1 3.5-2M19 12.9a10 10 0 0 0-3.5-2M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"></path></svg><span class="norme-libelle">Offline, no trackers: system fonts, no external script or stylesheet</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg><span class="norme-libelle">Full keyboard support: skip link, contents (Alt+S, arrows), every control reachable</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 9v6M14 9v6"></path></svg><span class="norme-libelle">Reduced motion honoured: animations off when the system asks for it</span></li></ul>
 </div>
 </footer></div>
@@ -1752,7 +1826,7 @@ review, refactoring, and documentation.</p>
 <div class="grille corps">
 <nav class="sommaire" aria-labelledby="fr-sommaire-titre">
 <h2 id="fr-sommaire-titre">Sommaire</h2>
-<ol><li><a href="#fr-présentation">Présentation</a></li><li><a href="#fr-fonctionnalités">Fonctionnalités</a></li><li><a href="#fr-attributs">Attributs</a></li><li><a href="#fr-utilisation">Utilisation</a></li><li><a href="#fr-identifiants-réservés">Identifiants réservés</a></li><li><a href="#fr-précision-et-performances">Précision et performances</a></li><li><a href="#fr-installation">Installation</a></li><li><a href="#fr-liens">Liens</a></li><li><a href="#fr-notes-techniques">Notes techniques</a></li><li><a href="#fr-limites">Limites</a></li><li><a href="#fr-feuille-de-route">Feuille de route</a></li><li><a href="#fr-historique-des-versions">Historique des versions</a></li><li><a href="#fr-crédits">Crédits</a></li><li><a href="#fr-développement">Développement</a><details name="sommaire-groupe-fr"><summary aria-label="Sous-sections de Développement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></summary><ol><li><a href="#fr-mettre-à-jour-mathjs">Mettre à jour Math.js</a></li></ol></details></li><li><a href="#fr-licence">Licence</a></li></ol>
+<ol><li><a href="#fr-présentation">Présentation</a></li><li><a href="#fr-fonctionnalités">Fonctionnalités</a></li><li><a href="#fr-attributs">Attributs</a></li><li><a href="#fr-utilisation">Utilisation</a></li><li><a href="#fr-identifiants-réservés">Identifiants réservés</a></li><li><a href="#fr-précision-et-performances">Précision et performances</a></li><li><a href="#fr-installation">Installation</a></li><li><a href="#fr-remplacer-tiddly-mathjs">Remplacer tiddly-mathjs</a></li><li><a href="#fr-liens">Liens</a></li><li><a href="#fr-notes-techniques">Notes techniques</a></li><li><a href="#fr-limites">Limites</a></li><li><a href="#fr-feuille-de-route">Feuille de route</a></li><li><a href="#fr-historique-des-versions">Historique des versions</a></li><li><a href="#fr-crédits">Crédits</a></li><li><a href="#fr-développement">Développement</a><details name="sommaire-groupe-fr"><summary aria-label="Sous-sections de Développement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></summary><ol><li><a href="#fr-mettre-à-jour-mathjs">Mettre à jour Math.js</a></li></ol></details></li><li><a href="#fr-licence">Licence</a></li></ol>
 </nav>
 <main id="fr-contenu" tabindex="-1" aria-label="Français" hidden>
 <article class="prose">
@@ -1777,9 +1851,9 @@ en ligne, avec :</p>
 <li>nombres complexes (<code>2 + 3i</code>, <code>sqrt(-1)</code> → affichés normalement)</li>
 </ul>
 <p class="intertitre"><strong>Opérateurs et symboles Unicode</strong></p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-12">
-<table data-tableau="12">
-<caption id="fr-tableau-titre-12" class="visuellement-cache">Fonctionnalités</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-13">
+<table data-tableau="13">
+<caption id="fr-tableau-titre-13" class="visuellement-cache">Fonctionnalités</caption>
 <thead>
 <tr>
 <th>Symbole</th>
@@ -1874,9 +1948,9 @@ en ligne, avec :</p>
 &lt;$math notation="bin"&gt;42&lt;/$math&gt;                &lt;!-- 0b101010 --&gt;
 &lt;$math notation="hex"&gt;255&lt;/$math&gt;               &lt;!-- 0xff --&gt;</code></pre>
 </div>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-13">
-<table data-tableau="13">
-<caption id="fr-tableau-titre-13" class="visuellement-cache">Fonctionnalités (2)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-14">
+<table data-tableau="14">
+<caption id="fr-tableau-titre-14" class="visuellement-cache">Fonctionnalités (2)</caption>
 <thead>
 <tr>
 <th>Valeur</th>
@@ -1918,9 +1992,9 @@ en ligne, avec :</p>
 <p class="intertitre"><strong>Séparateur décimal</strong></p>
 <p>L'<strong>espace fine insécable (U+202F, NNBSP)</strong> sert toujours de séparateur de milliers,
 conformément à l'ISO 80000-1. Seul le séparateur décimal change :</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-14">
-<table data-tableau="14">
-<caption id="fr-tableau-titre-14" class="visuellement-cache">Fonctionnalités (3)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-15">
+<table data-tableau="15">
+<caption id="fr-tableau-titre-15" class="visuellement-cache">Fonctionnalités (3)</caption>
 <thead>
 <tr>
 <th><code>decimal</code></th>
@@ -1946,9 +2020,9 @@ conformément à l'ISO 80000-1. Seul le séparateur décimal change :</p>
 <p class="intertitre"><strong>Rendu des formules</strong></p>
 <p><code>show="formula"</code> et <code>show="full"</code> composent l'expression. Avec <code>output="katex"</code> (défaut),
 KaTeX en assure le rendu. Avec <code>output="text"</code>, un formateur la convertit en texte brut lisible :</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-15">
-<table data-tableau="15">
-<caption id="fr-tableau-titre-15" class="visuellement-cache">Fonctionnalités (4)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-16">
+<table data-tableau="16">
+<caption id="fr-tableau-titre-16" class="visuellement-cache">Fonctionnalités (4)</caption>
 <thead>
 <tr>
 <th>Saisie</th>
@@ -2014,9 +2088,9 @@ KaTeX en assure le rendu. Avec <code>output="text"</code>, un formateur la conve
 <p class="intertitre"><strong>Validation statique</strong></p>
 <p>Avant toute évaluation, les identifiants inconnus sont détectés, avec une suggestion « did you mean? » fondée sur la distance de Levenshtein (ex. <code>sqt</code> → <code>did you mean "sqrt"?</code>). Les erreurs de syntaxe de mathjs sont reformulées avec leur position (<code>Syntax error at position 4, near ")"</code>). Tous les messages d'erreur sont différés de 200 ms pour éviter le clignotement pendant la frappe.</p>
 <h2 id="fr-attributs">Attributs<a class="ancre" href="#fr-attributs"><span class="visuellement-cache">Lien vers la section « Attributs »</span><span aria-hidden="true">#</span></a></h2>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-16">
-<table data-tableau="16">
-<caption id="fr-tableau-titre-16" class="visuellement-cache">Attributs</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-17">
+<table data-tableau="17">
+<caption id="fr-tableau-titre-17" class="visuellement-cache">Attributs</caption>
 <thead>
 <tr>
 <th>Attribut</th>
@@ -2028,9 +2102,9 @@ KaTeX en assure le rendu. Avec <code>output="text"</code>, un formateur la conve
 <tbody>
 <tr>
 <td data-cell="0-0"><code>output</code></td>
-<td data-cell="0-1"><code>katex</code> · <code>text</code></td>
+<td data-cell="0-1"><code>katex</code> · <code>text</code> · <code>raw</code></td>
 <td data-cell="0-2"><code>katex</code></td>
-<td data-cell="0-3">Moteur de rendu — KaTeX ou texte brut</td>
+<td data-cell="0-3">Moteur de rendu — KaTeX, texte brut, ou résultat sans aucune mise en forme</td>
 </tr>
 <tr>
 <td data-cell="1-0"><code>show</code></td>
@@ -2046,9 +2120,9 @@ KaTeX en assure le rendu. Avec <code>output="text"</code>, un formateur la conve
 </tr>
 <tr>
 <td data-cell="3-0"><code>decimal</code></td>
-<td data-cell="3-1"><code>point</code> · <code>comma</code></td>
-<td data-cell="3-2"><code>point</code></td>
-<td data-cell="3-3">Séparateur décimal — <code>point</code> (1.5) ou <code>comma</code> (1,5). Le séparateur de milliers est toujours la NNBSP.</td>
+<td data-cell="3-1"><code>auto</code> · <code>point</code> · <code>comma</code></td>
+<td data-cell="3-2"><code>auto</code></td>
+<td data-cell="3-3">Séparateur décimal — <code>auto</code> (suit la langue du wiki), <code>point</code> (1.5) ou <code>comma</code> (1,5). Le séparateur de milliers est toujours la NNBSP.</td>
 </tr>
 <tr>
 <td data-cell="4-0"><code>notation</code></td>
@@ -2125,9 +2199,19 @@ permanent.</p>
 <div class="code-tete"><span class="code-gauche" id="fr-code-6-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-6-b" data-copier="" hidden aria-labelledby="fr-code-6-b code-6-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
 <pre tabindex="0"><code>&lt;$math output="text" show="formula"&gt;pi * r^2&lt;/$math&gt;</code></pre>
 </div>
-<p class="intertitre"><strong>Notation</strong></p>
+<p class="intertitre"><strong>Enregistrer un résultat dans un champ</strong></p>
+<p><code>output="raw"</code> donne le résultat tel qu'il est calculé : point décimal dans toutes les langues, pas de séparateur
+de milliers, pas d'arrondi. Un champ ou un opérateur de filtre comme <code>precision[]</code> peut alors le lire, ce que
+<code>1,25664 × 10⁵</code> ne permet pas.</p>
 <div class="code" role="group" aria-labelledby="fr-code-7-l">
 <div class="code-tete"><span class="code-gauche" id="fr-code-7-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-7-b" data-copier="" hidden aria-labelledby="fr-code-7-b code-7-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code>&lt;$wikify name="area" text="&lt;$math output='raw'&gt;pi * {{!!radius}}^2&lt;/$math&gt;"&gt;
+&lt;$button&gt;&lt;$action-setfield area=&lt;&lt;area&gt;&gt;/&gt;Enregistrer l'aire&lt;/$button&gt;
+&lt;/$wikify&gt;</code></pre>
+</div>
+<p class="intertitre"><strong>Notation</strong></p>
+<div class="code" role="group" aria-labelledby="fr-code-8-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-8-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-8-b" data-copier="" hidden aria-labelledby="fr-code-8-b code-8-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
 <pre tabindex="0"><code>&lt;$math notation="scientific"&gt;0.00000012&lt;/$math&gt;
 &lt;$math notation="engineering" decimal="comma"&gt;1234567&lt;/$math&gt;
 &lt;$math notation="fixed" precision="2"&gt;3.14159&lt;/$math&gt;
@@ -2137,34 +2221,34 @@ permanent.</p>
 </div>
 <p>Pour <code>bin</code>, <code>oct</code> et <code>hex</code> : <code>decimal</code> et <code>precision</code> sont ignorés. Les valeurs non entières sont tronquées sans avertissement (<code>3.7</code> → <code>3</code>). Un résultat avec unité produit une erreur — utiliser <code>number(expr, unit)</code> pour extraire d'abord la valeur numérique.</p>
 <p class="intertitre"><strong>Masquer les erreurs</strong></p>
-<div class="code" role="group" aria-labelledby="fr-code-8-l">
-<div class="code-tete"><span class="code-gauche" id="fr-code-8-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-8-b" data-copier="" hidden aria-labelledby="fr-code-8-b code-8-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<div class="code" role="group" aria-labelledby="fr-code-9-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-9-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-9-b" data-copier="" hidden aria-labelledby="fr-code-9-b code-9-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
 <pre tabindex="0"><code>&lt;$math silence="yes"&gt;bad expression&lt;/$math&gt;</code></pre>
 </div>
 <p>N'affiche rien en cas d'erreur au lieu d'un message d'erreur.</p>
 <p class="intertitre"><strong>Précision de calcul</strong></p>
-<div class="code" role="group" aria-labelledby="fr-code-9-l">
-<div class="code-tete"><span class="code-gauche" id="fr-code-9-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-9-b" data-copier="" hidden aria-labelledby="fr-code-9-b code-9-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<div class="code" role="group" aria-labelledby="fr-code-10-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-10-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-10-b" data-copier="" hidden aria-labelledby="fr-code-10-b code-10-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
 <pre tabindex="0"><code>&lt;$math calcPrec="64"&gt;1e13 + 1.23456789 - 1e13&lt;/$math&gt;</code></pre>
 </div>
 <p>Voir la section <a href="#fr-précision-et-performances">Précision et performances</a> pour
 savoir quand utiliser chaque mode.</p>
 <p class="intertitre"><strong>Portée des variables — attribut <code>scope</code></strong></p>
 <p class="intertitre"><strong>Mode tiddler</strong></p>
-<div class="code" role="group" aria-labelledby="fr-code-10-l">
-<div class="code-tete"><span class="code-gauche" id="fr-code-10-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-10-b" data-copier="" hidden aria-labelledby="fr-code-10-b code-10-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<div class="code" role="group" aria-labelledby="fr-code-11-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-11-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-11-b" data-copier="" hidden aria-labelledby="fr-code-11-b code-11-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
 <pre tabindex="0"><code>&lt;$math scope="MyVars"&gt;pi * r^2&lt;/$math&gt;</code></pre>
 </div>
 <p><code>MyVars</code> est un tiddler contenant une ligne <code>nom: expression</code> par variable, évaluées dans l'ordre :</p>
-<div class="code" role="group" aria-labelledby="fr-code-11-l">
-<div class="code-tete"><span class="code-gauche" id="fr-code-11-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-11-b" data-copier="" hidden aria-labelledby="fr-code-11-b code-11-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<div class="code" role="group" aria-labelledby="fr-code-12-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-12-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-12-b" data-copier="" hidden aria-labelledby="fr-code-12-b code-12-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
 <pre tabindex="0"><code>r: 5
 h: 10
 vol: pi * r^2 * h</code></pre>
 </div>
 <p class="intertitre"><strong>Mode en ligne</strong></p>
-<div class="code" role="group" aria-labelledby="fr-code-12-l">
-<div class="code-tete"><span class="code-gauche" id="fr-code-12-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-12-b" data-copier="" hidden aria-labelledby="fr-code-12-b code-12-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<div class="code" role="group" aria-labelledby="fr-code-13-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-13-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-13-b" data-copier="" hidden aria-labelledby="fr-code-13-b code-13-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
 <pre tabindex="0"><code>&lt;$math scope="{r: 3, h: 10}"&gt;pi * r^2 * h&lt;/$math&gt;</code></pre>
 </div>
 <p>Règles pour les clés :</p>
@@ -2175,8 +2259,8 @@ vol: pi * r^2 * h</code></pre>
 <li><code>math.unit(5 cm)</code> est mis entre guillemets automatiquement — l'écrire sans guillemets intérieurs</li>
 </ul>
 <p class="intertitre"><strong>Unités</strong></p>
-<div class="code" role="group" aria-labelledby="fr-code-13-l">
-<div class="code-tete"><span class="code-gauche" id="fr-code-13-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-13-b" data-copier="" hidden aria-labelledby="fr-code-13-b code-13-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<div class="code" role="group" aria-labelledby="fr-code-14-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-14-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg>Texte</span></span><button type="button" class="copier" id="fr-code-14-b" data-copier="" hidden aria-labelledby="fr-code-14-b code-14-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
 <pre tabindex="0"><code>&lt;$math&gt;9.81 m/s^2 * 80 kg&lt;/$math&gt;
 &lt;$math&gt;460 V * 20 A * 30 days to kWh&lt;/$math&gt;
 &lt;$math&gt;100 degF to degC&lt;/$math&gt;
@@ -2190,9 +2274,9 @@ vol: pi * r^2 * h</code></pre>
 <h2 id="fr-identifiants-réservés">Identifiants réservés<a class="ancre" href="#fr-identifiants-réservés"><span class="visuellement-cache">Lien vers la section « Identifiants réservés »</span><span aria-hidden="true">#</span></a></h2>
 <p>mathjs prédéfinit deux constantes d'une seule lettre qui ne peuvent pas servir
 de noms de variable sans être écrasées silencieusement :</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-17">
-<table data-tableau="17">
-<caption id="fr-tableau-titre-17" class="visuellement-cache">Identifiants réservés</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-18">
+<table data-tableau="18">
+<caption id="fr-tableau-titre-18" class="visuellement-cache">Identifiants réservés</caption>
 <thead>
 <tr>
 <th>Identifiant</th>
@@ -2219,9 +2303,9 @@ l'expression. Utiliser plutôt des noms sans ambiguïté : <code>euler</code>, <
 standard de JavaScript (~16 chiffres significatifs). Le formateur affiche par
 défaut 6 décimales (valeur par défaut de <code>precision</code>), ce qui suffit déjà à
 masquer la plupart des artefacts du calcul flottant visibles à l'œil :</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-18">
-<table data-tableau="18">
-<caption id="fr-tableau-titre-18" class="visuellement-cache">Précision et performances</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-19">
+<table data-tableau="19">
+<caption id="fr-tableau-titre-19" class="visuellement-cache">Précision et performances</caption>
 <thead>
 <tr>
 <th>Expression</th>
@@ -2247,9 +2331,9 @@ masquer la plupart des artefacts du calcul flottant visibles à l'œil :</p>
 <p class="intertitre"><strong>Quand utiliser BigNumber</strong></p>
 <p>Ne passer à un mode de précision BigNumber que lorsque float produit un
 <strong>résultat visiblement faux</strong> que le plafond de précision par défaut ne peut pas corriger :</p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-19">
-<table data-tableau="19">
-<caption id="fr-tableau-titre-19" class="visuellement-cache">Précision et performances (2)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-20">
+<table data-tableau="20">
+<caption id="fr-tableau-titre-20" class="visuellement-cache">Précision et performances (2)</caption>
 <thead>
 <tr>
 <th>Situation</th>
@@ -2281,9 +2365,9 @@ masquer la plupart des artefacts du calcul flottant visibles à l'œil :</p>
 </table>
 </div>
 <p class="intertitre"><strong>Modes de précision de calcul</strong></p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-20">
-<table data-tableau="20">
-<caption id="fr-tableau-titre-20" class="visuellement-cache">Précision et performances (3)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-21">
+<table data-tableau="21">
+<caption id="fr-tableau-titre-21" class="visuellement-cache">Précision et performances (3)</caption>
 <thead>
 <tr>
 <th><code>calcPrec</code></th>
@@ -2328,9 +2412,9 @@ ne fait que réduire les erreurs d'arrondi dans les étapes intermédiaires.</p>
 <p><strong>Nombre de chiffres BigNumber et bits :</strong><br><code>calcPrec="64"</code> signifie 64 <em>chiffres décimaux significatifs</em> (~213 bits), et non 64 bits.<br><code>calcPrec="128"</code> correspond à ~425 bits. Ne pas confondre avec les largeurs en bits de l'IEEE 754.</p>
 </blockquote>
 <p class="intertitre"><strong>Précision d'affichage par défaut</strong></p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-21">
-<table data-tableau="21">
-<caption id="fr-tableau-titre-21" class="visuellement-cache">Précision et performances (4)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-22">
+<table data-tableau="22">
+<caption id="fr-tableau-titre-22" class="visuellement-cache">Précision et performances (4)</caption>
 <thead>
 <tr>
 <th>Notation</th>
@@ -2368,9 +2452,9 @@ ne fait que réduire les erreurs d'arrondi dans les étapes intermédiaires.</p>
 </table>
 </div>
 <p class="intertitre"><strong>Seuils de performance (mesurés sur V8/Node.js)</strong></p>
-<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-22">
-<table data-tableau="22">
-<caption id="fr-tableau-titre-22" class="visuellement-cache">Précision et performances (5)</caption>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-23">
+<table data-tableau="23">
+<caption id="fr-tableau-titre-23" class="visuellement-cache">Précision et performances (5)</caption>
 <thead>
 <tr>
 <th><code>calcPrec</code></th>
@@ -2426,10 +2510,67 @@ bien en deçà de cette limite.</p>
 <blockquote>
 <p>KaTeX (<code>$:/plugins/tiddlywiki/katex</code>) est facultatif — le widget se replie automatiquement sur du texte brut en son absence.</p>
 </blockquote>
+<h2 id="fr-remplacer-tiddly-mathjs">Remplacer tiddly-mathjs<a class="ancre" href="#fr-remplacer-tiddly-mathjs"><span class="visuellement-cache">Lien vers la section « Remplacer tiddly-mathjs »</span><span aria-hidden="true">#</span></a></h2>
+<p>Un wiki qui utilise le plugin <a href="https://github.com/mklauber/tiddly-mathjs" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">tiddly-mathjs</span></span></a> de mklauber (<code>$:/plugins/mklauber/math.js</code>) peut le remplacer par celui-ci.
+Ses tiddlers n'ont pas besoin d'être modifiés : un second widget, <code>&lt;$calc&gt;</code>, fait le même travail que l'original.</p>
+<ol>
+<li>Installer Math.</li>
+<li>Désactiver ou supprimer <code>$:/plugins/mklauber/math.js</code>.</li>
+<li>Enregistrer et recharger le wiki.</li>
+</ol>
+<p>Tant que l'ancien plugin est actif, il garde <code>&lt;$calc&gt;</code> et ce plugin n'y touche pas. <code>&lt;$math&gt;</code> fonctionne dans les deux cas.</p>
+<p><code>&lt;$calc&gt;</code> sert au contenu existant : il donne le résultat tel qu'il est calculé, sans KaTeX, sans virgule décimale et sans les réglages de <code>&lt;$math&gt;</code>.
+Pour un nouveau contenu, utiliser <code>&lt;$math&gt;</code>.</p>
+<p class="intertitre"><strong>Ce qui change</strong></p>
+<p>L'ancien plugin contient Math.js 2, celui-ci Math.js 15. Quelques résultats s'écrivent autrement :</p>
+<div class="tableau" tabindex="0" role="group" aria-labelledby="fr-tableau-titre-24">
+<table data-tableau="24">
+<caption id="fr-tableau-titre-24" class="visuellement-cache">Remplacer tiddly-mathjs</caption>
+<thead>
+<tr>
+<th>Expression</th>
+<th>tiddly-mathjs</th>
+<th>Math</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-cell="0-0"><code>log10(1000)</code></td>
+<td data-cell="0-1"><code>2.9999999999999996</code></td>
+<td data-cell="0-2"><code>3</code></td>
+</tr>
+<tr>
+<td data-cell="1-0"><code>5 m / 2 s</code></td>
+<td data-cell="1-1"><code>2.5 m s</code></td>
+<td data-cell="1-2"><code>2.5 m / s</code></td>
+</tr>
+<tr>
+<td data-cell="2-0"><code>1000 m</code></td>
+<td data-cell="2-1"><code>1 km</code></td>
+<td data-cell="2-2"><code>1000 m</code></td>
+</tr>
+<tr>
+<td data-cell="3-0"><code>fraction(1,3)</code></td>
+<td data-cell="3-1"><code>0.3333333333333333</code></td>
+<td data-cell="3-2"><code>0.(3)</code></td>
+</tr>
+<tr>
+<td data-cell="4-0"><code>round(-2.5)</code></td>
+<td data-cell="4-1"><code>-2</code></td>
+<td data-cell="4-2"><code>-3</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Les noms <code>eval</code>, <code>eye</code>, <code>typeof</code> et <code>var</code>, changés depuis dans Math.js, restent valables dans <code>&lt;$calc&gt;</code>.</p>
+<div class="alerte alerte-warning" role="note" aria-label="Attention">
+<div class="alerte-titre"><svg class="alerte-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"></path><path d="M12 10v4M12 17h.01"></path></svg>Attention</div>
+<p>Une macro JavaScript qui charge <code>$:/plugins/mklauber/math.js/math.js</code> ne fonctionne plus sans l'ancien plugin, et TiddlyWiki affiche une erreur au démarrage. La modifier ou la supprimer avant de recharger le wiki.</p>
+</div>
 <h2 id="fr-liens">Liens<a class="ancre" href="#fr-liens"><span class="visuellement-cache">Lien vers la section « Liens »</span><span aria-hidden="true">#</span></a></h2>
 <ul>
 <li>GitHub : <a href="https://github.com/nikorion/TW-Math" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">https://github.com/nikorion/TW-Math</span></span></a></li>
-<li>Démo en ligne : bientôt</li>
+<li>Démo en ligne : <a href="https://nikorion.github.io/TW-Math/" class="externe avec-fin" rel="noopener"><span class="mot-fin">https://nikorion.github.io/TW-Math/</span></a></li>
 </ul>
 <h2 id="fr-notes-techniques">Notes techniques<a class="ancre" href="#fr-notes-techniques"><span class="visuellement-cache">Lien vers la section « Notes techniques »</span><span aria-hidden="true">#</span></a></h2>
 <ul>
@@ -2454,6 +2595,14 @@ bien en deçà de cette limite.</p>
 <li>outils de profilage des performances</li>
 </ul>
 <h2 id="fr-historique-des-versions">Historique des versions<a class="ancre" href="#fr-historique-des-versions"><span class="visuellement-cache">Lien vers la section « Historique des versions »</span><span aria-hidden="true">#</span></a></h2>
+<p class="intertitre"><strong>v0.7.0 (2026-12-22)</strong></p>
+<p>Nouvelle valeur <code>output="raw"</code> : le résultat sans aucune mise en forme, pour l'enregistrer dans un champ
+ou le passer à un filtre.</p>
+<p>Nouveau widget <code>&lt;$calc&gt;</code>, compatible avec tiddly-mathjs : ce plugin peut être remplacé sans modifier
+un seul tiddler. Il reste inactif tant que tiddly-mathjs est activé.</p>
+<p>Correction : une virgule suivie de trois chiffres était toujours lue comme un séparateur de milliers.
+<code>max(1,500)</code> donnait <code>1500</code> et <code>pow(2,100)</code> échouait. Entre les arguments d'une fonction ou les éléments
+d'une matrice, elle sépare désormais les valeurs.</p>
 <p class="intertitre"><strong>v0.5.0 (2026-07-02)</strong></p>
 <p><strong>Changement incompatible :</strong> le widget s'appelle désormais <code>&lt;$math&gt;</code> au lieu de <code>&lt;$calc&gt;</code>. Mettre à jour
 tout le wikitext qui utilise le plugin.</p>
@@ -2497,16 +2646,16 @@ voir les conditions d'utilisation de SVG Repo.</p>
 le refactoring et la documentation.</p>
 <h2 id="fr-développement">Développement<a class="ancre" href="#fr-développement"><span class="visuellement-cache">Lien vers la section « Développement »</span><span aria-hidden="true">#</span></a></h2>
 <p>Cloner <a href="https://github.com/nikorion/tw-dev" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">tw-dev</span></span></a> à côté de ce dépôt : <code>pnpm dev</code> l'exécute, et il relie lui-même les plugins nikorion que charge le wiki de dev — depuis les clones placés à côté de celui-ci (<code>../TW-Math</code>…), pour que vos modifications y soient prises en direct, sinon depuis une copie en lecture seule qu'il récupère sur GitHub. Ni lien symbolique, ni <code>TIDDLYWIKI_PLUGIN_PATH</code>, ni droits administrateur. Seul <code>pnpm build</code> a encore besoin de <code>TIDDLYWIKI_PLUGIN_PATH</code> : le faire pointer sur <code>../tw-dev/.state/TW-Math/plugins</code>, créé par <code>pnpm dev</code>.</p>
-<div class="code" role="group" aria-labelledby="fr-code-14-l">
-<div class="code-tete"><span class="code-gauche" id="fr-code-14-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Terminal</span></span><button type="button" class="copier" id="fr-code-14-b" data-copier="" hidden aria-labelledby="fr-code-14-b code-14-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<div class="code" role="group" aria-labelledby="fr-code-15-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-15-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Terminal</span></span><button type="button" class="copier" id="fr-code-15-b" data-copier="" hidden aria-labelledby="fr-code-15-b code-15-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
 <pre tabindex="0"><code class="hljs language-sh"><span class="hljs-commande">pnpm</span> install
 <span class="hljs-commande">pnpm</span> dev     <span class="hljs-comment"># wiki de dev + rechargement à chaud ; l'URL (port libre aléatoire) s'affiche au démarrage</span>
 <span class="hljs-commande">pnpm</span> build   <span class="hljs-comment"># dist/TW-Math-Plugin.json + docs/ (wiki de démo, publié par la CI)</span></code></pre>
 </div>
 <h3 id="fr-mettre-à-jour-mathjs">Mettre à jour Math.js<a class="ancre" href="#fr-mettre-à-jour-mathjs"><span class="visuellement-cache">Lien vers la section « Mettre à jour Math.js »</span><span aria-hidden="true">#</span></a></h3>
 <p><code>src/math/modules/math.min.js</code> est une copie embarquée et commitée du bundle navigateur précompilé de Math.js : ni <code>pnpm dev</code> ni <code>pnpm build</code> ne la reconstruisent. Pour passer à une nouvelle version de Math.js :</p>
-<div class="code" role="group" aria-labelledby="fr-code-15-l">
-<div class="code-tete"><span class="code-gauche" id="fr-code-15-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Terminal</span></span><button type="button" class="copier" id="fr-code-15-b" data-copier="" hidden aria-labelledby="fr-code-15-b code-15-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<div class="code" role="group" aria-labelledby="fr-code-16-l">
+<div class="code-tete"><span class="code-gauche" id="fr-code-16-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Terminal</span></span><button type="button" class="copier" id="fr-code-16-b" data-copier="" hidden aria-labelledby="fr-code-16-b code-16-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
 <pre tabindex="0"><code class="hljs language-sh"><span class="hljs-commande">pnpm</span> update:mathjs</code></pre>
 </div>
 <p>Cette commande enchaine 3 étapes. <code>pnpm update mathjs --latest</code> met à jour la dépendance de développement <code>mathjs</code>. <code>pnpm vendor:mathjs</code> copie ensuite <code>node_modules/mathjs/lib/browser/math.js</code> dans <code>math.min.js</code>, avec l'en-tête de module TiddlyWiki en tête et les mentions de licence intégrées, et met à jour la ligne de version de Math.js des deux fichiers <code>licence.tid</code>. Enfin, <code>pnpm build</code> vérifie que le plugin se construit toujours. Le script s'arrête sur une erreur si la forme du bundle change : une nouvelle version n'est jamais intégrée à l'aveugle. Vérifier ensuite le widget dans le wiki de dev.</p>
@@ -2517,7 +2666,7 @@ le refactoring et la documentation.</p>
 </div>
 <footer class="pied" aria-label="Français">
 <div class="grille">
-<p>Page générée depuis <code>README.fr.md</code> · <time datetime="2026-12-04">4 décembre 2026</time> · <a href="#fr-contenu">Haut de page</a></p>
+<p>Page générée depuis <code>README.fr.md</code> · <time datetime="2026-12-22">22 décembre 2026</time> · <a href="#fr-contenu">Haut de page</a></p>
 <ul class="normes" aria-label="Normes et conventions respectées"><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a1.8 1.8 0 1 0 0-.01M5 8.5l7 1.5 7-1.5M12 10v4.5M9 20l3-5.5 3 5.5"></path></svg><span class="norme-libelle">WCAG 2.2 AA : aucune violation détectée par axe-core (contrôle automatique, non exhaustif)</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"></path></svg><span class="norme-libelle">HTML valide : html-validate, règles recommandées, 0 erreur</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4-2.6M22 8.8a15 15 0 0 0-8-3.7M5 12.9a10 10 0 0 1 3.5-2M19 12.9a10 10 0 0 0-3.5-2M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"></path></svg><span class="norme-libelle">Hors ligne, sans traceur : polices système, aucun script ni style externe</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg><span class="norme-libelle">Clavier complet : lien d’évitement, sommaire (Alt+S, flèches), tous les contrôles atteignables</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 9v6M14 9v6"></path></svg><span class="norme-libelle">Mouvement réduit respecté : animations coupées si le système le demande</span></li></ul>
 </div>
 </footer></div>

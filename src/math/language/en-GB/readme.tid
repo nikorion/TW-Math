@@ -20,7 +20,7 @@ Key capabilities:
 !! Attributes
 
 |!Attribute |!Values |!Default |!Description |
-| `output` |`katex` · `text` |`katex` |Rendering backend — KaTeX or plain text |
+| `output` |`katex` · `text` · `raw` |`katex` |Rendering backend — KaTeX, plain text, or the unformatted result |
 | `show` |`result` · `formula` · `full` |`result` |What to display |
 | `mode` |`inline` · `block` |`inline` |KaTeX/plain text display mode |
 | `decimal` |`auto` · `point` · `comma` |`auto` |Decimal separator — `auto` follows the wiki language (comma for fr, de, es…), or force `point` (1.5) / `comma` (1,5) |
@@ -38,6 +38,9 @@ Key capabilities:
 
 ;`output="text"`
 :Always renders as pretty-printed plain text (π, ·, superscripts, √, ∛, !, log₂…). No KaTeX dependency.
+
+;`output="raw"`
+:The result as computed, with no formatting at all: decimal point in every language, no thousands separator, no rounding (`125663.70614359173`, `1.0218245877924224e-7`). Use it to store a result in a field or to pass it to a filter operator such as `precision[]` or `fixed[]`: those operators cannot read `1.25664 × 10⁵`. `show`, `mode`, `decimal`, `notation`, `precision` and `trailingZeros` are ignored. An empty expression gives an empty output; an error still shows its message, unless `silence="yes"`.
 
 !!! `show` attribute
 
@@ -97,6 +100,8 @@ The 200 ms debounce already covers momentary invalidity while typing. `silence` 
 |Thousands comma (EN style) |`1,000,000` |
 |Scientific notation |`5e9` · `1.5e-3` · `2.5e+6` |
 
+Between the arguments of a function or the elements of a matrix, a comma always separates the values: `max(1,500)` gives 500.
+
 ⚠️ Do ''not'' write `5 * e9` — that means 5 times the undefined symbol `e9`.
 
 ---
@@ -143,6 +148,12 @@ Controls the decimal separator in numeric output. Thousands separator is always 
 
 <$codeblock code="""<$math output="text" show="formula">pi * r^2</$math>"""/>
 
+!!! Store a result in a field
+
+<$codeblock code="""<$wikify name="area" text="<$math output='raw'>pi * {{!!radius}}^2</$math>">
+<$button><$action-setfield area=<<area>>/>Store the area</$button>
+</$wikify>"""/>
+
 !!! Silence errors
 
 <$codeblock code="""<$math silence="yes">bad expression</$math>"""/>
@@ -185,6 +196,16 @@ With `calcPrec="64/128/256"`, all numeric literals are automatically BigNumber �
 <$codeblock code="""<$math>9.81 m/s^2 * 80 kg</$math>
 <$math>460 V * 20 A * 30 days to kWh</$math>
 <$math>100 degF to degC</$math>"""/>
+
+---
+
+!! `<$calc>`: replace tiddly-mathjs
+
+`<$calc>` does the same job as the widget of [[tiddly-mathjs|https://github.com/mklauber/tiddly-mathjs]] (`$:/plugins/mklauber/math.js`), so tiddlers written for that plugin need no changes. It outputs the result as computed, without KaTeX or the `<$math>` settings. For new content, use `<$math>`.
+
+* While tiddly-mathjs is enabled, it keeps `<$calc>`; `<$math>` works in both cases. To switch, disable or delete tiddly-mathjs, then save and reload the wiki.
+* This plugin has a newer version of Math.js, so a few results are written differently: `5 m / 2 s` gives `2.5 m / s` instead of `2.5 m s`, and `1000 m` stays `1000 m` instead of `1 km`.
+* A JavaScript macro that loads `$:/plugins/mklauber/math.js/math.js` stops working without tiddly-mathjs: update or delete it before you reload the wiki.
 
 ---
 

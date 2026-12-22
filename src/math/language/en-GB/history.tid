@@ -1,6 +1,9 @@
 title: $:/plugins/nikorion/math/language/en-GB/history
 type: text/vnd.tiddlywiki
 
+* ''0.7.0'' (2026-12-22) -- New `output="raw"` value: the result without any formatting (decimal point, no thousands separator, no rounding), to store it in a field or pass it to a filter.
+* ''0.7.0'' (2026-12-22) -- New `<$calc>` widget, compatible with tiddly-mathjs: that plugin can be replaced without editing any tiddler. It stays inactive while tiddly-mathjs is enabled.
+* ''0.7.0'' (2026-12-22) -- Fix: between the arguments of a function or the elements of a matrix, a comma followed by three digits is no longer read as a thousands separator. `max(1,500)` gave `1500`, `pow(2,100)` failed.
 * ''0.6.0'' (2026-09-21) -- New `trailingZeros` attribute and setting (default `no`): trailing zeros are dropped (`2` instead of `2.00000`). The global `precision` setting no longer forces them — a `precision` attribute on the widget, or `trailingZeros="yes"`, keeps them.
 * ''0.6.0'' (2026-09-21) -- New `decimal="auto"` value, now the default: the decimal separator follows the wiki language (comma for fr, de, es…). `point` and `comma` still force it.
 * ''0.6.0'' (2026-08-17) -- Localised the licence and version history: `licence.tid` and `history.tid` are now language selectors that block-transclude `language/<lang>/licence` and `language/<lang>/history`, falling back to en-GB — same montage as `readme.tid`. The licence body itself stays in English in every language: only the original text of a licence is legally binding, so only its framing is translated (introduction, headings, //Third-Party Components// prose).

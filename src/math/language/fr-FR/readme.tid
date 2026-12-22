@@ -20,7 +20,7 @@ Capacités clés :
 !! Attributs
 
 |!Attribut |!Valeurs |!Défaut |!Description |
-| `output` |`katex` · `text` |`katex` |Moteur de rendu — KaTeX ou texte brut |
+| `output` |`katex` · `text` · `raw` |`katex` |Moteur de rendu — KaTeX, texte brut, ou résultat sans mise en forme |
 | `show` |`result` · `formula` · `full` |`result` |Ce qui est affiché |
 | `mode` |`inline` · `block` |`inline` |Mode d’affichage KaTeX/texte brut |
 | `decimal` |`auto` · `point` · `comma` |`auto` |Séparateur décimal — `auto` suit la langue du wiki (virgule pour fr, de, es…), ou forcer `point` (1.5) / `comma` (1,5) |
@@ -38,6 +38,9 @@ Capacités clés :
 
 ;`output="text"`
 :Toujours rendu en texte brut mis en forme (π, ·, exposants, √, ∛, !, log₂…). Aucune dépendance à KaTeX.
+
+;`output="raw"`
+:Le résultat tel qu’il est calculé, sans aucune mise en forme : point décimal dans toutes les langues, pas de séparateur de milliers, pas d’arrondi (`125663.70614359173`, `1.0218245877924224e-7`). Sert à enregistrer un résultat dans un champ, ou à le passer à un opérateur de filtre comme `precision[]` ou `fixed[]` : ces opérateurs ne savent pas lire `1,25664 × 10⁵`. `show`, `mode`, `decimal`, `notation`, `precision` et `trailingZeros` sont ignorés. Une expression vide donne une sortie vide ; une erreur affiche toujours son message, sauf avec `silence="yes"`.
 
 !!! Attribut `show`
 
@@ -97,6 +100,8 @@ Le debounce de 200 ms couvre déjà l’invalidité momentanée pendant la saisi
 |Virgule comme séparateur de milliers (style EN) |`1,000,000` |
 |Notation scientifique |`5e9` · `1.5e-3` · `2.5e+6` |
 
+Entre les arguments d’une fonction ou les éléments d’une matrice, une virgule sépare toujours les valeurs : `max(1,500)` donne 500.
+
 ⚠️ Ne ''pas'' écrire `5 * e9` — cela signifie 5 fois le symbole non défini `e9`.
 
 ---
@@ -143,6 +148,12 @@ Contrôle le séparateur décimal dans la sortie numérique. Le séparateur de m
 
 <$codeblock code="""<$math output="text" show="formula">pi * r^2</$math>"""/>
 
+!!! Enregistrer un résultat dans un champ
+
+<$codeblock code="""<$wikify name="area" text="<$math output='raw'>pi * {{!!radius}}^2</$math>">
+<$button><$action-setfield area=<<area>>/>Enregistrer l’aire</$button>
+</$wikify>"""/>
+
 !!! Silencer les erreurs
 
 <$codeblock code="""<$math silence="yes">expression invalide</$math>"""/>
@@ -185,6 +196,16 @@ Avec `calcPrec="64/128/256"`, tous les littéraux numériques sont automatiqueme
 <$codeblock code="""<$math>9.81 m/s^2 * 80 kg</$math>
 <$math>460 V * 20 A * 30 days to kWh</$math>
 <$math>100 degF to degC</$math>"""/>
+
+---
+
+!! `<$calc>` : remplacer tiddly-mathjs
+
+`<$calc>` fait le même travail que le widget de [[tiddly-mathjs|https://github.com/mklauber/tiddly-mathjs]] (`$:/plugins/mklauber/math.js`) : les tiddlers écrits pour ce plugin n’ont pas besoin d’être modifiés. Il donne le résultat tel qu’il est calculé, sans KaTeX ni les réglages de `<$math>`. Pour un nouveau contenu, utiliser `<$math>`.
+
+* Tant que tiddly-mathjs est activé, il garde `<$calc>` ; `<$math>` fonctionne dans les deux cas. Pour changer, désactiver ou supprimer tiddly-mathjs, puis enregistrer et recharger le wiki.
+* Ce plugin contient une version plus récente de Math.js : quelques résultats s’écrivent autrement. `5 m / 2 s` donne `2.5 m / s` au lieu de `2.5 m s`, et `1000 m` reste `1000 m` au lieu de `1 km`.
+* Une macro JavaScript qui charge `$:/plugins/mklauber/math.js/math.js` ne fonctionne plus sans tiddly-mathjs : la modifier ou la supprimer avant de recharger le wiki.
 
 ---
 

@@ -68,6 +68,13 @@ Numbers in formulas use NNBSP (U+202F) as thousands separator.  Scientific expon
 | `sqrt(x^2 + 1)` | <$math output="text" show="formula">sqrt(x^2 + 1)</$math> | <$math output="text" show="full">sqrt(9 + 1)</$math> |
 | `42` (plain literal — formula/full → result) | <$math output="text" show="formula">42</$math> | <$math output="text" show="full">42</$math> |
 
+!! `output="raw"` — unformatted result
+
+| Expression | `output="text"` | `output="raw"` |h
+| `4 * pi * 100^2` | <$math output="text">4 * pi * 100^2</$math> | <$math output="raw">4 * pi * 100^2</$math> |
+| `1.38e-23 * 300` | <$math output="text">1.38e-23 * 300</$math> | <$math output="raw">1.38e-23 * 300</$math> |
+| `5 m + 50 cm` | <$math output="text">5 m + 50 cm</$math> | <$math output="raw">5 m + 50 cm</$math> |
+
 !! Mathematical functions & constants
 
 | Expression | Result |h

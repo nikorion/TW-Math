@@ -10,10 +10,10 @@ type: text/vnd.tiddlywiki
 !! Attributes
 
 |!Attribute |!Values |!Default |!Description |
-| `output` |`katex` · `text` |`katex` |Rendering backend |
+| `output` |`katex` · `text` · `raw` |`katex` |Rendering backend |
 | `show` |`result` · `formula` · `full` |`result` |What to display. `formula`/`full` degrade to `result` when body is a plain literal. |
 | `mode` |`inline` · `block` |`inline` |Display mode. Katex: render mode. `output="text"`: centres result in a block `<div>`. |
-| `decimal` |`point` · `comma` |`point` |Decimal separator. Thousands separator is always NNBSP (U+202F). |
+| `decimal` |`auto` · `point` · `comma` |`auto` |Decimal separator; `auto` follows the wiki language. Thousands separator is always NNBSP (U+202F). |
 | `notation` |`auto` · `fixed` · `scientific` · `engineering` · `bin` · `oct` · `hex` |`auto` |Numeric output notation |
 | `precision` |positive integer |6 |Display digits (decimal places or significant digits); ignored for bin/oct/hex |
 | `calcPrec` |`float` · `64` · `128` · `256` |`float` |Arithmetic precision mode ⚠️ |
@@ -23,6 +23,10 @@ type: text/vnd.tiddlywiki
 ;`output` values:
 * `katex` (default) — KaTeX when plugin installed, pretty-printed plain text fallback
 * `text` — always pretty-printed plain text (π, ·, superscripts, √, ∛, !, log₂…)
+* `raw` — the result without any formatting, to store it in a field or pass it to a filter; formatting attributes are ignored
+
+;`<$calc>`:
+* compatibility widget for tiddlers written for tiddly-mathjs; inactive while that plugin is enabled. For new content, use `<$math>`.
 
 ;`show` values:
 * `result` — evaluate and render the numeric result

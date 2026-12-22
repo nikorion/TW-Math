@@ -17,6 +17,12 @@ module-type: widget
  *                                  falls back to plain text if plugin absent.
  *                         "text"   plain text with pretty-printed formulas —
  *                                  no KaTeX dependency.
+ *                         "raw"    the result as computed, without any formatting
+ *                                  (decimal point, no grouping, no rounding), to be
+ *                                  stored in a field or read by a filter.
+ *                                  show, mode, decimal, notation, precision and
+ *                                  trailingZeros are ignored; an empty body gives
+ *                                  an empty output.
  *
  *   show       {string}   What to display.  Default: "result".
  *                         "result"   evaluate the expression, display result.
@@ -106,6 +112,8 @@ module-type: widget
  *     show="result"  normalize → scope → cache → evaluate → format
  *     show="formula" normalize → prettyprint(locale)   [or "result" if body is a literal]
  *     show="full"    normalize → prettyprint + " = " + format   [or "result" if literal]
+ *
+ *   output="raw"     normalize → scope → cache → evaluate → String()
  *
  *   output="katex"
  *     show="result"  normalize → scope → cache → evaluate → formatResultKatex
@@ -199,6 +207,8 @@ module-type: widget
     this.lastExpr = expr;
 
     if (!expr) {
+      // Raw output is data: no prompt that would end up stored with the values.
+      if (getAttr(this, "output", "katex") === "raw") return;
       renderer.displayText(this, lang.getString("Errors/AwaitingInput"), parent, nextSibling);
       return;
     }
@@ -249,7 +259,7 @@ module-type: widget
   // ─────────────────────────────────────────────────────────────────────
   MathWidget.prototype._renderResult = function (expr, parent, nextSibling) {
     const outcome = this._evaluate(expr);
-    const isBlock = getAttr(this, "mode", "inline") === "block";
+    const isBlock = getAttr(this, "mode", "inline") === "block" && getAttr(this, "output", "katex") !== "raw";
 
     if (outcome.ok) {
       if (outcome.useKatex) {
@@ -273,6 +283,8 @@ module-type: widget
   //     show="formula" expr (raw)
   //     show="full"    expr (raw) + " = " + format
   //
+  //   output="raw"     normalize → scope → cache → evaluate → String()
+  //
   //   output="katex"
   //     show="result"  normalize → scope → cache → evaluate → formatResultKatex
   //     show="formula" normalize → parse().toTex() → formatKatexFR
@@ -282,8 +294,9 @@ module-type: widget
   //      or { ok: false, text: "Error: …" }
   // ─────────────────────────────────────────────────────────────────────
   MathWidget.prototype._evaluate = function (expr) {
-    const show      = getAttr(this, "show",     "result");
     const output    = getAttr(this, "output",   "katex");
+    const isRaw     = output === "raw";
+    const show      = isRaw ? "result" : getAttr(this, "show", "result");
     const useKatex  = output === "katex" && renderer.isKatexAvailable(this);
     const calcPrec  = getAttr(this, "calcPrec", "float");
     const math      = mathInstance.getInstance(calcPrec);
@@ -359,6 +372,8 @@ module-type: widget
         result = math.evaluate(normalized, varScope);                             // 4. evaluate
         cache.set(key, result);
       }
+
+      if (isRaw) return { ok: true, useKatex: false, text: String(result) };
 
       if (useKatex) {
         const resultTex = format.formatResultKatex(result, locale, { notation, precision, keepTrailingZeros }); // 7a. format katex

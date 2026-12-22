@@ -121,10 +121,10 @@ Before any evaluation, unknown identifiers are caught with a Levenshtein "did yo
 
 | Attribute | Values | Default | Description |
 |---|---|---|---|
-| `output` | `katex` · `text` | `katex` | Rendering backend — KaTeX or plain text |
+| `output` | `katex` · `text` · `raw` | `katex` | Rendering backend — KaTeX, plain text, or the result without any formatting |
 | `show` | `result` · `formula` · `full` | `result` | What to display. `formula`/`full` degrade to `result` when the body is a plain literal. |
 | `mode` | `inline` · `block` | `inline` | Display mode. KaTeX: render mode. `output="text"`: centres result in a block `<div>`. |
-| `decimal` | `point` · `comma` | `point` | Decimal separator — `point` (1.5) or `comma` (1,5). Thousands separator is always NNBSP. |
+| `decimal` | `auto` · `point` · `comma` | `auto` | Decimal separator — `auto` (follows the wiki language), `point` (1.5) or `comma` (1,5). Thousands separator is always NNBSP. |
 | `notation` | `auto` · `fixed` · `scientific` · `engineering` · `bin` · `oct` · `hex` | `auto` | Numeric output notation |
 | `precision` | positive integer | 6 | Display digits — significant digits for `auto`/`scientific`/`engineering`, decimal places after the point for `fixed`; ignored for `bin`/`oct`/`hex` |
 | `calcPrec` | `float` · `64` · `128` · `256` | `float` | Arithmetic precision mode — see warning below |
@@ -174,6 +174,17 @@ error message.
 
 ```
 <$math output="text" show="formula">pi * r^2</$math>
+```
+
+**Store a result in a field**
+
+`output="raw"` gives the result as computed: decimal point in every language, no thousands separator, no rounding.
+A field or a filter operator such as `precision[]` can then read it, which `1.25664 × 10⁵` does not allow.
+
+```
+<$wikify name="area" text="<$math output='raw'>pi * {{!!radius}}^2</$math>">
+<$button><$action-setfield area=<<area>>/>Store the area</$button>
+</$wikify>
 ```
 
 **Notation**
@@ -352,10 +363,41 @@ Requires TiddlyWiki ≥ 5.2.0.
 
 > KaTeX (`$:/plugins/tiddlywiki/katex`) is optional — the widget falls back to plain text automatically if absent.
 
+## Switching from tiddly-mathjs
+
+Wikis that use the [tiddly-mathjs](https://github.com/mklauber/tiddly-mathjs) plugin by mklauber (`$:/plugins/mklauber/math.js`) can replace it with this one.
+Their tiddlers need no changes: a second widget, `<$calc>`, does the same job as the original.
+
+1. Install Math.
+2. Disable or delete `$:/plugins/mklauber/math.js`.
+3. Save and reload the wiki.
+
+While the old plugin is active, it keeps `<$calc>` and this plugin leaves it alone. `<$math>` works in both cases.
+
+`<$calc>` is there for existing content: it outputs the result as computed, without KaTeX, a decimal comma or the `<$math>` settings.
+For new content, use `<$math>`.
+
+**What changes**
+
+The old plugin ships Math.js 2, this one Math.js 15. A few results are written differently:
+
+| Expression | tiddly-mathjs | Math |
+|---|---|---|
+| `log10(1000)` | `2.9999999999999996` | `3` |
+| `5 m / 2 s` | `2.5 m s` | `2.5 m / s` |
+| `1000 m` | `1 km` | `1000 m` |
+| `fraction(1,3)` | `0.3333333333333333` | `0.(3)` |
+| `round(-2.5)` | `-2` | `-3` |
+
+The names `eval`, `eye`, `typeof` and `var`, since renamed in Math.js, still work in `<$calc>`.
+
+> [!WARNING]
+> A JavaScript macro that loads `$:/plugins/mklauber/math.js/math.js` stops working without the old plugin, and TiddlyWiki reports an error at startup. Update or delete it before you reload the wiki.
+
 ## Links
 
 - GitHub: <https://github.com/nikorion/TW-Math>
-- Live demo: soon
+- Live demo: <https://nikorion.github.io/TW-Math/>
 
 ## Technical notes
 
@@ -380,6 +422,18 @@ Requires TiddlyWiki ≥ 5.2.0.
 - performance profiling tools
 
 ## Version history
+
+**v0.7.0 (2026-12-22)**
+
+New `output="raw"` value: the result without any formatting, to store it in a
+field or pass it to a filter.
+
+New `<$calc>` widget, compatible with tiddly-mathjs: that plugin can be replaced
+without editing any tiddler. It stays inactive while tiddly-mathjs is enabled.
+
+Fix: a comma followed by three digits was always read as a thousands separator.
+`max(1,500)` gave `1500` and `pow(2,100)` failed. Between the arguments of a
+function or the elements of a matrix, it now separates the values.
 
 **v0.5.0 (2026-07-02)**
 

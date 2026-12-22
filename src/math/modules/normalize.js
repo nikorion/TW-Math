@@ -25,15 +25,19 @@ module-type: library
  * Transformations applied
  * ─────────────────────────────────────────────────────────────────────
  *
+ *  0. Thousands commas      1,000,000 → 1000000
+ *     only when followed by exactly 3 digits (EN style), and never between
+ *     the arguments of a function or the elements of a matrix: max(1,500)
+ *     and [1,200] keep their comma.  Runs first, while √(1,234) still
+ *     differs from a function call.
  *  1. Vulgar fractions    ½ → (1/2),  ¾ → (3/4), …
  *  2. Radical symbols     √x → sqrt(x),  ∛x → cbrt(x)
  *  3. Unicode constants   π → pi,  τ → (2*pi),  ∞ → Infinity,  ℯ → e
  *  4. Superscript digits  x² → x^2,  a³ → a^3
  *  5. Unicode operators   × → *,  · → *,  ÷ → /,  − → -,  – → -
  *  6. Degree symbol       90° or 90 ° → 90 deg  (optional space before °)
- *  7. Thousands separators  1 000 000 → 1000000  /  1,000,000 → 1000000
- *     spaces: U+0020, U+00A0, U+2009, U+202F between digits only
- *     comma:  only when flanked by exactly 3 digits on the right (EN style)
+ *  7. Thousands spaces      1 000 000 → 1000000
+ *     U+0020, U+00A0, U+2009, U+202F between digits only
  *
  * Exported:
  *   normalize(expr) → string
@@ -77,31 +81,49 @@ module-type: library
     return s;
   }
 
-  // ── Thousands separator removal ───────────────────────────────────────
-  // Strips spaces and EN-style commas used as thousands separators.
-  //
+  // ── Thousands commas ──────────────────────────────────────────────────
+  // Strips EN-style thousands commas: a comma between a digit and exactly
+  // 3 digits.  The same pattern can also separate two arguments, max(1,500),
+  // or two matrix elements, [1,200].  The innermost bracket tells them apart:
+  //   • function call, [ ] or { }     → separator, kept
+  //   • plain parentheses, or none    → thousands comma, removed
+  // Inside a quoted string, commas are kept.
+  function removeThousandsCommas(s) {
+    const stack = []; // true = commas are separators in this bracket
+    let out = "", quote = null;
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (quote) {
+        if (ch === quote) quote = null;
+      } else if (ch === '"' || ch === "'" && !/[\p{L}\p{N}_)\]'.]/u.test(s[i - 1] ?? "")) {
+        quote = ch; // a ' right after an operand is the transpose operator
+      } else if (ch === "(") {
+        stack.push(/[\p{L}_][\p{L}\p{N}_]*\s*$/u.test(out));
+      } else if (ch === "[" || ch === "{") {
+        stack.push(true);
+      } else if (ch === ")" || ch === "]" || ch === "}") {
+        stack.pop();
+      } else if (ch === "," && !stack[stack.length - 1] &&
+                 /\d/.test(s[i - 1] ?? "") && /^\d{3}(?!\d)/.test(s.slice(i + 1, i + 5))) {
+        continue;
+      }
+      out += ch;
+    }
+    return out;
+  }
+
+  // ── Thousands spaces ──────────────────────────────────────────────────
   // Spaces (U+0020, U+00A0, U+2009, U+202F): removed whenever they appear
   // between two digit characters.  Iterates until stable to handle
   // "1 234 567" in multiple passes. 🗜️
-  //
-  // Commas: only stripped when the pattern matches EN thousands grouping —
-  // a comma followed by exactly 3 digits and then a non-digit (or end).
-  // This avoids clobbering function-argument commas like max(1,5).
-  function removeThousandsSeparators(s) {
-    // Pass 1 — comma thousands separators (EN style: \d,\d{3}\b)
-    // Repeat until stable for chained groups: "1,234,567"
-    let prev;
-    do {
-      prev = s;
-      s = s.replace(/(\d),(\d{3})(?!\d)/g, "$1$2");
-    } while (s !== prev);
-
-    // Pass 2a — U+202F (NARROW NO-BREAK SPACE): strip everywhere.
+  function removeThousandsSpaces(s) {
+    // Pass 1 — U+202F (NARROW NO-BREAK SPACE): strip everywhere.
     // Appears as thousands sep between digits, or as ISO thin space around ×
     // in formatted scientific output — neither role is meaningful for mathjs.
     s = s.replace(/\u202F/g, "");
 
-    // Pass 2b — other space variants: strip only between digits (thousands seps).
+    // Pass 2 — other space variants: strip only between digits (thousands seps).
+    let prev;
     do {
       prev = s;
       s = s.replace(/(\d)[\u0020\u00A0\u2009](\d)/g, "$1$2");
@@ -115,6 +137,9 @@ module-type: library
   // ─────────────────────────────────────────────────────────────────────
   exports.normalize = function normalize(expr) {
     let s = expr.trim();
+
+    // ── 0. Thousands commas → remove ────────────────────────────────────
+    s = removeThousandsCommas(s);
 
     // ── 1. Vulgar fractions ─────────────────────────────────────────────
     for (const [ch, rep] of Object.entries(VULGAR_FRACTIONS)) {
@@ -149,8 +174,8 @@ module-type: library
     // ── 6. Degree symbol → mathjs 'deg' unit ───────────────────────────
     s = s.replace(/(\d)[\u0020\u00A0\u2009\u202F]?\u00B0/g, "$1 deg"); // °  (optional space before °)
 
-    // ── 7. Thousands separators → remove ───────────────────────────────
-    s = removeThousandsSeparators(s);
+    // ── 7. Thousands spaces → remove ────────────────────────────────────
+    s = removeThousandsSpaces(s);
 
     return s;
   };

@@ -121,10 +121,10 @@ Avant toute évaluation, les identifiants inconnus sont détectés, avec une sug
 
 | Attribut | Valeurs | Défaut | Description |
 |---|---|---|---|
-| `output` | `katex` · `text` | `katex` | Moteur de rendu — KaTeX ou texte brut |
+| `output` | `katex` · `text` · `raw` | `katex` | Moteur de rendu — KaTeX, texte brut, ou résultat sans aucune mise en forme |
 | `show` | `result` · `formula` · `full` | `result` | Ce qu'il faut afficher. `formula`/`full` se replient sur `result` quand le corps est un simple littéral. |
 | `mode` | `inline` · `block` | `inline` | Mode d'affichage. KaTeX : mode de rendu. `output="text"` : centre le résultat dans un `<div>` bloc. |
-| `decimal` | `point` · `comma` | `point` | Séparateur décimal — `point` (1.5) ou `comma` (1,5). Le séparateur de milliers est toujours la NNBSP. |
+| `decimal` | `auto` · `point` · `comma` | `auto` | Séparateur décimal — `auto` (suit la langue du wiki), `point` (1.5) ou `comma` (1,5). Le séparateur de milliers est toujours la NNBSP. |
 | `notation` | `auto` · `fixed` · `scientific` · `engineering` · `bin` · `oct` · `hex` | `auto` | Notation numérique du résultat |
 | `precision` | entier positif | 6 | Chiffres affichés — chiffres significatifs pour `auto`/`scientific`/`engineering`, décimales après la virgule pour `fixed` ; ignoré pour `bin`/`oct`/`hex` |
 | `calcPrec` | `float` · `64` · `128` · `256` | `float` | Mode de précision arithmétique — voir l'avertissement plus bas |
@@ -174,6 +174,18 @@ permanent.
 
 ```
 <$math output="text" show="formula">pi * r^2</$math>
+```
+
+**Enregistrer un résultat dans un champ**
+
+`output="raw"` donne le résultat tel qu'il est calculé : point décimal dans toutes les langues, pas de séparateur
+de milliers, pas d'arrondi. Un champ ou un opérateur de filtre comme `precision[]` peut alors le lire, ce que
+`1,25664 × 10⁵` ne permet pas.
+
+```
+<$wikify name="area" text="<$math output='raw'>pi * {{!!radius}}^2</$math>">
+<$button><$action-setfield area=<<area>>/>Enregistrer l'aire</$button>
+</$wikify>
 ```
 
 **Notation**
@@ -352,10 +364,41 @@ Nécessite TiddlyWiki ≥ 5.2.0.
 
 > KaTeX (`$:/plugins/tiddlywiki/katex`) est facultatif — le widget se replie automatiquement sur du texte brut en son absence.
 
+## Remplacer tiddly-mathjs
+
+Un wiki qui utilise le plugin [tiddly-mathjs](https://github.com/mklauber/tiddly-mathjs) de mklauber (`$:/plugins/mklauber/math.js`) peut le remplacer par celui-ci.
+Ses tiddlers n'ont pas besoin d'être modifiés : un second widget, `<$calc>`, fait le même travail que l'original.
+
+1. Installer Math.
+2. Désactiver ou supprimer `$:/plugins/mklauber/math.js`.
+3. Enregistrer et recharger le wiki.
+
+Tant que l'ancien plugin est actif, il garde `<$calc>` et ce plugin n'y touche pas. `<$math>` fonctionne dans les deux cas.
+
+`<$calc>` sert au contenu existant : il donne le résultat tel qu'il est calculé, sans KaTeX, sans virgule décimale et sans les réglages de `<$math>`.
+Pour un nouveau contenu, utiliser `<$math>`.
+
+**Ce qui change**
+
+L'ancien plugin contient Math.js 2, celui-ci Math.js 15. Quelques résultats s'écrivent autrement :
+
+| Expression | tiddly-mathjs | Math |
+|---|---|---|
+| `log10(1000)` | `2.9999999999999996` | `3` |
+| `5 m / 2 s` | `2.5 m s` | `2.5 m / s` |
+| `1000 m` | `1 km` | `1000 m` |
+| `fraction(1,3)` | `0.3333333333333333` | `0.(3)` |
+| `round(-2.5)` | `-2` | `-3` |
+
+Les noms `eval`, `eye`, `typeof` et `var`, changés depuis dans Math.js, restent valables dans `<$calc>`.
+
+> [!WARNING]
+> Une macro JavaScript qui charge `$:/plugins/mklauber/math.js/math.js` ne fonctionne plus sans l'ancien plugin, et TiddlyWiki affiche une erreur au démarrage. La modifier ou la supprimer avant de recharger le wiki.
+
 ## Liens
 
 - GitHub : <https://github.com/nikorion/TW-Math>
-- Démo en ligne : bientôt
+- Démo en ligne : <https://nikorion.github.io/TW-Math/>
 
 ## Notes techniques
 
@@ -380,6 +423,18 @@ Nécessite TiddlyWiki ≥ 5.2.0.
 - outils de profilage des performances
 
 ## Historique des versions
+
+**v0.7.0 (2026-12-22)**
+
+Nouvelle valeur `output="raw"` : le résultat sans aucune mise en forme, pour l'enregistrer dans un champ
+ou le passer à un filtre.
+
+Nouveau widget `<$calc>`, compatible avec tiddly-mathjs : ce plugin peut être remplacé sans modifier
+un seul tiddler. Il reste inactif tant que tiddly-mathjs est activé.
+
+Correction : une virgule suivie de trois chiffres était toujours lue comme un séparateur de milliers.
+`max(1,500)` donnait `1500` et `pow(2,100)` échouait. Entre les arguments d'une fonction ou les éléments
+d'une matrice, elle sépare désormais les valeurs.
 
 **v0.5.0 (2026-07-02)**
 
