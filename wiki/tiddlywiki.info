@@ -5,7 +5,6 @@
     "tiddlywiki/highlight",
     "nikorion/math",
     "nikorion/plugin-info-tree",
-    "nikorion/scroll-layout",
     "nikorion/font-manager",
     "nikorion/detect-language",
     "nikorion/dev-lingo"
