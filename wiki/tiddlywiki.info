@@ -37,6 +37,8 @@
     "demo": [
       "--output",
       "docs",
+      "--load",
+      "demo",
       "--render",
       "$:/core/templates/exporters/JsonFile",
       "TW-Math-Plugin.json",
@@ -63,7 +65,7 @@
       "text/plain",
       "",
       "publishFilter",
-      "-[[$:/config/SyncFilter]] -[[$:/config/FileSystemPaths]] -[[$:/config/OriginalTiddlerPaths]] -[[$:/plugins/wikilabs/link-to-tabs]] -[[$:/plugins/wikilabs/link-to-tabs/config]] -[[$:/plugins/kookma/commander]] -[[$:/plugins/oeyoews/tiddlywiki-codemirror-6]]",
+      "-[[$:/themes/nikorion/folio]] -[[$:/plugins/nikorion/palettes]] -[[$:/plugins/nikorion/fonts]] -[[$:/plugins/nikorion/scroll-layout]] -[[$:/config/SyncFilter]] -[[$:/config/FileSystemPaths]] -[[$:/config/OriginalTiddlerPaths]] -[[$:/plugins/wikilabs/link-to-tabs]] -[[$:/plugins/wikilabs/link-to-tabs/config]] -[[$:/plugins/kookma/commander]] -[[$:/plugins/oeyoews/tiddlywiki-codemirror-6]]",
       "--render",
       "$:/core/templates/tiddlywiki5.js",
       "[[tiddlywikicore-]addsuffix<version>addsuffix[.js]]",
