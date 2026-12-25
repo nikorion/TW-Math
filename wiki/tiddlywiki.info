@@ -4,7 +4,6 @@
     "tiddlywiki/katex",
     "tiddlywiki/highlight",
     "nikorion/math",
-    "nikorion/font-manager",
     "nikorion/folio",
     "nikorion/palettes",
     "nikorion/fonts",
