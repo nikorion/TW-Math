@@ -7,7 +7,7 @@
     "nikorion/folio",
     "nikorion/palettes",
     "nikorion/fonts",
-    "nikorion/scroll-layout",
+    "nikorion/layout",
     "nikorion/detect-language",
     "nikorion/dev-lingo"
   ],
@@ -63,7 +63,7 @@
       "text/plain",
       "",
       "publishFilter",
-      "-[[$:/themes/nikorion/folio]] -[[$:/plugins/nikorion/palettes]] -[[$:/plugins/nikorion/fonts]] -[[$:/plugins/nikorion/scroll-layout]] -[[$:/config/SyncFilter]] -[[$:/config/FileSystemPaths]] -[[$:/config/OriginalTiddlerPaths]] -[[$:/plugins/wikilabs/link-to-tabs]] -[[$:/plugins/wikilabs/link-to-tabs/config]] -[[$:/plugins/kookma/commander]] -[[$:/plugins/oeyoews/tiddlywiki-codemirror-6]]",
+      "-[[$:/themes/nikorion/folio]] -[[$:/plugins/nikorion/palettes]] -[[$:/plugins/nikorion/fonts]] -[[$:/plugins/nikorion/layout]] -[[$:/config/SyncFilter]] -[[$:/config/FileSystemPaths]] -[[$:/config/OriginalTiddlerPaths]] -[[$:/plugins/wikilabs/link-to-tabs]] -[[$:/plugins/wikilabs/link-to-tabs/config]] -[[$:/plugins/kookma/commander]] -[[$:/plugins/oeyoews/tiddlywiki-codemirror-6]]",
       "--render",
       "$:/core/templates/tiddlywiki5.js",
       "[[tiddlywikicore-]addsuffix<version>addsuffix[.js]]",
