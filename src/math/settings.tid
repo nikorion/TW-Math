@@ -38,7 +38,7 @@ tiddler → shadow default) as TW-Hover-Tilt's settings tab.
 <hr>
 
 <table>
-<tr><th><<math-lingo Configs/Attribute>></th><th><<math-lingo Configs/Value>></th><th></th></tr>
+<tr><th align="left"><<math-lingo Configs/Attribute>></th><th align="left"><<math-lingo Configs/Value>></th><th></th></tr>
 
 <tr>
 <td>`output`</td>

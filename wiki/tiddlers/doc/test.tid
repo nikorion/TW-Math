@@ -33,7 +33,7 @@ type: text/vnd.tiddlywiki
 
 <table>
 <tr>
-<th>Attributes</th>
+<th align="left">Attributes</th>
 </tr>
 <tr>
 <td class="math-row">

@@ -20,16 +20,16 @@ Capacités clés :
 !! Attributs
 
 |!Attribut |!Valeurs |!Défaut |!Description |
-| `output` |`katex` · `text` · `raw` |`katex` |Moteur de rendu — KaTeX, texte brut, ou résultat sans mise en forme |
-| `show` |`result` · `formula` · `full` |`result` |Ce qui est affiché |
-| `mode` |`inline` · `block` |`inline` |Mode d’affichage KaTeX/texte brut |
-| `decimal` |`auto` · `point` · `comma` |`auto` |Séparateur décimal — `auto` suit la langue du wiki (virgule pour fr, de, es…), ou forcer `point` (1.5) / `comma` (1,5) |
-| `notation` |`auto` · `fixed` · `scientific` · `engineering` · `bin` · `oct` · `hex` |`auto` |Notation de la sortie numérique |
-| `precision` |entier positif |6 |Chiffres affichés — décimales pour `auto`/`fixed`, chiffres significatifs pour `scientific`/`engineering` ; ignoré pour `bin`/`oct`/`hex` |
-| `trailingZeros` |`yes` · `no` |`no` |Garder les zéros de fin jusqu’à `precision` chiffres (`2,00000`) ou les retirer (`2`). Sans cet attribut, poser `precision` sur le widget lui-même les garde aussi |
-| `calcPrec` |`float` · `64` · `128` · `256` |`float` |Mode de précision de calcul — voir l’avertissement ci-dessous |
-| `scope` |titre de tiddler ou `{a:1, b:2}` |— |Portée de variables injectée dans l’expression |
-| `silence` |`yes` · `no` |`no` |Supprime l’affichage des erreurs d’expression |
+|`output` |`katex` · `text` · `raw` |`katex` |Moteur de rendu — KaTeX, texte brut, ou résultat sans mise en forme |
+|`show` |`result` · `formula` · `full` |`result` |Ce qui est affiché |
+|`mode` |`inline` · `block` |`inline` |Mode d’affichage KaTeX/texte brut |
+|`decimal` |`auto` · `point` · `comma` |`auto` |Séparateur décimal — `auto` suit la langue du wiki (virgule pour fr, de, es…), ou forcer `point` (1.5) / `comma` (1,5) |
+|`notation` |`auto` · `fixed` · `scientific` · `engineering` · `bin` · `oct` · `hex` |`auto` |Notation de la sortie numérique |
+|`precision` |entier positif |6 |Chiffres affichés — décimales pour `auto`/`fixed`, chiffres significatifs pour `scientific`/`engineering` ; ignoré pour `bin`/`oct`/`hex` |
+|`trailingZeros` |`yes` · `no` |`no` |Garder les zéros de fin jusqu’à `precision` chiffres (`2,00000`) ou les retirer (`2`). Sans cet attribut, poser `precision` sur le widget lui-même les garde aussi |
+|`calcPrec` |`float` · `64` · `128` · `256` |`float` |Mode de précision de calcul — voir l’avertissement ci-dessous |
+|`scope` |titre de tiddler ou `{a:1, b:2}` |— |Portée de variables injectée dans l’expression |
+|`silence` |`yes` · `no` |`no` |Supprime l’affichage des erreurs d’expression |
 
 !!! Attribut `output`
 
@@ -64,13 +64,13 @@ Capacités clés :
 !!! Attribut `notation`
 
 |!Valeur |!Comportement |!`precision` par défaut |
-| `auto` |décimal pour la plupart des valeurs ; scientifique pour │x│ < 1e-6 ou │x│ > 1e12 |6 |
-| `fixed` |toujours décimal |6 |
-| `scientific` |toujours scientifique : `1.234 × 10³` |6 |
-| `engineering` |exposant toujours multiple de 3 |6 |
-| `bin` |entier binaire, préfixé `0b` — ex. `0b101010` |ignoré |
-| `oct` |entier octal, préfixé `0o` — ex. `0o52` |ignoré |
-| `hex` |entier hexadécimal, préfixé `0x` — ex. `0xff` |ignoré |
+|`auto` |décimal pour la plupart des valeurs ; scientifique pour │x│ < 1e-6 ou │x│ > 1e12 |6 |
+|`fixed` |toujours décimal |6 |
+|`scientific` |toujours scientifique : `1.234 × 10³` |6 |
+|`engineering` |exposant toujours multiple de 3 |6 |
+|`bin` |entier binaire, préfixé `0b` — ex. `0b101010` |ignoré |
+|`oct` |entier octal, préfixé `0o` — ex. `0o52` |ignoré |
+|`hex` |entier hexadécimal, préfixé `0x` — ex. `0xff` |ignoré |
 
 ''Règles bin/oct/hex :''
 
@@ -226,8 +226,8 @@ Les deux emploient une police sans empattement. LaTeX ignore les espaces ordinai
 mathjs prédéfinit deux constantes à une lettre :
 
 |!Identifiant |!Signification mathjs |
-| `e` |nombre d’Euler — 2,718281828… (aussi `ℯ` U+212F) |
-| `i` |unité imaginaire — √−1 |
+|`e` |nombre d’Euler — 2,718281828… (aussi `ℯ` U+212F) |
+|`i` |unité imaginaire — √−1 |
 
 Définir `e` ou `i` dans `scope` masque silencieusement ces constantes. Utiliser plutôt `euler`, `base`, `idx`, `imag`, etc.
 
@@ -239,9 +239,9 @@ Définir `e` ou `i` dans `scope` masque silencieusement ces constantes. Utiliser
 
 Par défaut, le widget utilise le `float64` IEEE 754 natif (~16 chiffres significatifs). Le formateur plafonne la sortie à `precision` décimales, ce qui supprime la plupart des artefacts du float :
 
-|!Expression |!Valeur float brute |!Affiché |
-| `0.1 + 0.2` |`0.30000000000000004` |`0.3` ✅ |
-| `9.81 * 80` |`784.8000000000001` |`784.8` ✅ |
+|!Expression | !Valeur float brute|!Affiché |
+|`0.1 + 0.2` | `0.30000000000000004`|`0.3` ✅ |
+|`9.81 * 80` | `784.8000000000001`|`784.8` ✅ |
 
 !!! Quand utiliser BigNumber
 
@@ -254,11 +254,11 @@ Basculer uniquement quand float produit un ''résultat visiblement faux'' :
 
 !!! Modes de précision
 
-|!`calcPrec` |!Moteur |!Chiffres significatifs |!Coût typique vs float |
-| `float` (défaut) |float64 IEEE 754 |~16 |1× (référence) |
-| `64` |BigNumber |64 |~3–4× plus lent |
-| `128` |BigNumber |128 |~5–6× plus lent |
-| `256` |BigNumber |256 |~8–10× plus lent |
+|!`calcPrec` |!Moteur | !Chiffres significatifs|!Coût typique vs float |
+|`float` (défaut) |float64 IEEE 754 | ~16|1× (référence) |
+|`64` |BigNumber | 64|~3–4× plus lent |
+|`128` |BigNumber | 128|~5–6× plus lent |
+|`256` |BigNumber | 256|~8–10× plus lent |
 
 !!! Précision d’affichage vs interne
 
@@ -268,11 +268,11 @@ Note sur le nombre de chiffres BigNumber : `calcPrec="64"` signifie 64 chiffres
 
 !!! Seuils de performance
 
-|!`calcPrec` |!µs/éval (arithmétique) |!µs/éval (`sin`/`cos`) |!Widgets avant saccade à 16 ms |
-| `float` |~13 µs |~14 µs |>1 000 ✅ |
-| `64` |~66 µs |~925 µs |~240 arith. / ~17 trig |
-| `128` |~169 µs |~1 957 µs |~94 arith. / ~8 trig |
-| `256` |~89 µs |~5 346 µs |~180 arith. / ~3 trig |
+|!`calcPrec` | !µs/éval (arithmétique)| !µs/éval (`sin`/`cos`)|!Widgets avant saccade à 16 ms |
+|`float` | ~13 µs| ~14 µs|>1 000 ✅ |
+|`64` | ~66 µs| ~925 µs|~240 arith. / ~17 trig |
+|`128` | ~169 µs| ~1 957 µs|~94 arith. / ~8 trig |
+|`256` | ~89 µs| ~5 346 µs|~180 arith. / ~3 trig |
 
 Le cache LRU (500 entrées) fait que chaque expression unique n’est évaluée qu’une fois par changement de tiddler.
 

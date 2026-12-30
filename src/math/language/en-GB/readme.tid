@@ -20,16 +20,16 @@ Key capabilities:
 !! Attributes
 
 |!Attribute |!Values |!Default |!Description |
-| `output` |`katex` · `text` · `raw` |`katex` |Rendering backend — KaTeX, plain text, or the unformatted result |
-| `show` |`result` · `formula` · `full` |`result` |What to display |
-| `mode` |`inline` · `block` |`inline` |KaTeX/plain text display mode |
-| `decimal` |`auto` · `point` · `comma` |`auto` |Decimal separator — `auto` follows the wiki language (comma for fr, de, es…), or force `point` (1.5) / `comma` (1,5) |
-| `notation` |`auto` · `fixed` · `scientific` · `engineering` · `bin` · `oct` · `hex` |`auto` |Numeric output notation |
-| `precision` |positive integer |6 |Display digits — decimal places for `auto`/`fixed`, significant digits for `scientific`/`engineering`; ignored for `bin`/`oct`/`hex` |
-| `trailingZeros` |`yes` · `no` |`no` |Keep trailing zeros up to `precision` digits (`2.00000`) or drop them (`2`). Without this attribute, setting `precision` on the widget itself also keeps them |
-| `calcPrec` |`float` · `64` · `128` · `256` |`float` |Arithmetic precision mode — see warning below |
-| `scope` |tiddler title or `{a:1, b:2}` |— |Variable scope injected into the expression |
-| `silence` |`yes` · `no` |`no` |Suppress expression error display |
+|`output` |`katex` · `text` · `raw` |`katex` |Rendering backend — KaTeX, plain text, or the unformatted result |
+|`show` |`result` · `formula` · `full` |`result` |What to display |
+|`mode` |`inline` · `block` |`inline` |KaTeX/plain text display mode |
+|`decimal` |`auto` · `point` · `comma` |`auto` |Decimal separator — `auto` follows the wiki language (comma for fr, de, es…), or force `point` (1.5) / `comma` (1,5) |
+|`notation` |`auto` · `fixed` · `scientific` · `engineering` · `bin` · `oct` · `hex` |`auto` |Numeric output notation |
+|`precision` |positive integer |6 |Display digits — decimal places for `auto`/`fixed`, significant digits for `scientific`/`engineering`; ignored for `bin`/`oct`/`hex` |
+|`trailingZeros` |`yes` · `no` |`no` |Keep trailing zeros up to `precision` digits (`2.00000`) or drop them (`2`). Without this attribute, setting `precision` on the widget itself also keeps them |
+|`calcPrec` |`float` · `64` · `128` · `256` |`float` |Arithmetic precision mode — see warning below |
+|`scope` |tiddler title or `{a:1, b:2}` |— |Variable scope injected into the expression |
+|`silence` |`yes` · `no` |`no` |Suppress expression error display |
 
 !!! `output` attribute
 
@@ -64,13 +64,13 @@ Key capabilities:
 !!! `notation` attribute
 
 |!Value |!Behaviour |!Default `precision` |
-| `auto` |decimal for most values; scientific for │x│ < 1e-6 or │x│ > 1e12 |6 |
-| `fixed` |always decimal |6 |
-| `scientific` |always scientific: `1.234 × 10³` |6 |
-| `engineering` |exponent always a multiple of 3 |6 |
-| `bin` |binary integer, prefixed `0b` — e.g. `0b101010` |ignored |
-| `oct` |octal integer, prefixed `0o` — e.g. `0o52` |ignored |
-| `hex` |hexadecimal integer, prefixed `0x` — e.g. `0xff` |ignored |
+|`auto` |decimal for most values; scientific for │x│ < 1e-6 or │x│ > 1e12 |6 |
+|`fixed` |always decimal |6 |
+|`scientific` |always scientific: `1.234 × 10³` |6 |
+|`engineering` |exponent always a multiple of 3 |6 |
+|`bin` |binary integer, prefixed `0b` — e.g. `0b101010` |ignored |
+|`oct` |octal integer, prefixed `0o` — e.g. `0o52` |ignored |
+|`hex` |hexadecimal integer, prefixed `0x` — e.g. `0xff` |ignored |
 
 ''bin/oct/hex rules:''
 
@@ -226,8 +226,8 @@ Both use a sans serif font. LaTeX ignores plain spaces: after a digit, these mac
 mathjs pre-defines two single-letter constants:
 
 |!Identifier |!mathjs meaning |
-| `e` |Euler's number — 2.718281828… (also `ℯ` U+212F) |
-| `i` |imaginary unit — √−1 |
+|`e` |Euler's number — 2.718281828… (also `ℯ` U+212F) |
+|`i` |imaginary unit — √−1 |
 
 Defining `e` or `i` in the `scope` silently shadows these constants. Use `euler`, `base`, `idx`, `imag`, etc. instead.
 
@@ -239,9 +239,9 @@ Defining `e` or `i` in the `scope` silently shadows these constants. Use `euler`
 
 By default the widget uses native IEEE 754 `float64` (~16 significant digits). The formatter caps output at `precision` decimal places, which suppresses most float artefacts:
 
-|!Expression |!Raw float value |!Displayed |
-| `0.1 + 0.2` |`0.30000000000000004` |`0.3` ✅ |
-| `9.81 * 80` |`784.8000000000001` |`784.8` ✅ |
+|!Expression | !Raw float value|!Displayed |
+|`0.1 + 0.2` | `0.30000000000000004`|`0.3` ✅ |
+|`9.81 * 80` | `784.8000000000001`|`784.8` ✅ |
 
 !!! When to use BigNumber
 
@@ -254,11 +254,11 @@ Switch only when float produces a ''visibly wrong result'':
 
 !!! Precision modes
 
-|!`calcPrec` |!Engine |!Significant digits |!Typical cost vs float |
-| `float` (default) |IEEE 754 float64 |~16 |1× baseline |
-| `64` |BigNumber |64 |~3–4× slower |
-| `128` |BigNumber |128 |~5–6× slower |
-| `256` |BigNumber |256 |~8–10× slower |
+|!`calcPrec` |!Engine | !Significant digits|!Typical cost vs float |
+|`float` (default) |IEEE 754 float64 | ~16|1× baseline |
+|`64` |BigNumber | 64|~3–4× slower |
+|`128` |BigNumber | 128|~5–6× slower |
+|`256` |BigNumber | 256|~8–10× slower |
 
 !!! Display vs internal precision
 
@@ -268,11 +268,11 @@ Note on BigNumber digit counts: `calcPrec="64"` means 64 ''decimal'' significant
 
 !!! Performance thresholds
 
-|!`calcPrec` |!µs/eval (arithmetic) |!µs/eval (`sin`/`cos`) |!Widgets before 16 ms jank |
-| `float` |~13 µs |~14 µs |>1 000 ✅ |
-| `64` |~66 µs |~925 µs |~240 arith. / ~17 trig |
-| `128` |~169 µs |~1 957 µs |~94 arith. / ~8 trig |
-| `256` |~89 µs |~5 346 µs |~180 arith. / ~3 trig |
+|!`calcPrec` | !µs/eval (arithmetic)| !µs/eval (`sin`/`cos`)|!Widgets before 16 ms jank |
+|`float` | ~13 µs| ~14 µs|>1 000 ✅ |
+|`64` | ~66 µs| ~925 µs|~240 arith. / ~17 trig |
+|`128` | ~169 µs| ~1 957 µs|~94 arith. / ~8 trig |
+|`256` | ~89 µs| ~5 346 µs|~180 arith. / ~3 trig |
 
 The LRU cache (500 entries) means each unique expression is evaluated only once per tiddler change.
 

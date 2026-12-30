@@ -10,15 +10,15 @@ type: text/vnd.tiddlywiki
 !! Attributes
 
 |!Attribute |!Values |!Default |!Description |
-| `output` |`katex` · `text` · `raw` |`katex` |Rendering backend |
-| `show` |`result` · `formula` · `full` |`result` |What to display. `formula`/`full` degrade to `result` when body is a plain literal. |
-| `mode` |`inline` · `block` |`inline` |Display mode. Katex: render mode. `output="text"`: centres result in a block `<div>`. |
-| `decimal` |`auto` · `point` · `comma` |`auto` |Decimal separator; `auto` follows the wiki language. Thousands separator is always NNBSP (U+202F). |
-| `notation` |`auto` · `fixed` · `scientific` · `engineering` · `bin` · `oct` · `hex` |`auto` |Numeric output notation |
-| `precision` |positive integer |6 |Display digits (decimal places or significant digits); ignored for bin/oct/hex |
-| `calcPrec` |`float` · `64` · `128` · `256` |`float` |Arithmetic precision mode ⚠️ |
-| `scope` |tiddler title or `{a:1, b:2}` |— |Variable scope |
-| `silence` |`yes` · `no` |`no` |Suppress expression errors |
+|`output` |`katex` · `text` · `raw` |`katex` |Rendering backend |
+|`show` |`result` · `formula` · `full` |`result` |What to display. `formula`/`full` degrade to `result` when body is a plain literal. |
+|`mode` |`inline` · `block` |`inline` |Display mode. Katex: render mode. `output="text"`: centres result in a block `<div>`. |
+|`decimal` |`auto` · `point` · `comma` |`auto` |Decimal separator; `auto` follows the wiki language. Thousands separator is always NNBSP (U+202F). |
+|`notation` |`auto` · `fixed` · `scientific` · `engineering` · `bin` · `oct` · `hex` |`auto` |Numeric output notation |
+|`precision` |positive integer |6 |Display digits (decimal places or significant digits); ignored for bin/oct/hex |
+|`calcPrec` |`float` · `64` · `128` · `256` |`float` |Arithmetic precision mode ⚠️ |
+|`scope` |tiddler title or `{a:1, b:2}` |— |Variable scope |
+|`silence` |`yes` · `no` |`no` |Suppress expression errors |
 
 ;`output` values:
 * `katex` (default) — KaTeX when plugin installed, pretty-printed plain text fallback
@@ -110,8 +110,8 @@ type: text/vnd.tiddlywiki
 !! Reserved identifiers ⚠️
 
 |!Name |!Value |!Risk |
-| `e` |Euler's number, 2.718… |shadows the constant for the whole expression |
-| `i` |imaginary unit, √−1 |complex results become plain numbers |
+|`e` |Euler's number, 2.718… |shadows the constant for the whole expression |
+|`i` |imaginary unit, √−1 |complex results become plain numbers |
 
 Use `euler`, `base`, `idx`, `imag`, or any other name instead.
 
@@ -208,11 +208,11 @@ Default is `float` (IEEE 754, ~16 digits). BigNumber only needed for specific ca
 |Integer > 2^53 |`9007199254740993` |`9007199254740992` ❌ |`9007199254740993` ✅ |
 
 ;Performance (V8/Node.js):
-|!`calcPrec` |!µs/eval arithmetic |!µs/eval `sin`/`cos` |!Widgets before 16 ms jank |
-| `float` (default) |~13 µs |~14 µs |>1 000 ✅ |
-| `64` |~66 µs |~925 µs |~240 arith. / ~17 trig |
-| `128` |~169 µs |~1 957 µs |~94 arith. / ~8 trig |
-| `256` |~89 µs |~5 346 µs |~180 arith. / ~3 trig |
+|!`calcPrec` | !µs/eval arithmetic| !µs/eval `sin`/`cos`|!Widgets before 16 ms jank |
+|`float` (default) | ~13 µs| ~14 µs|>1 000 ✅ |
+|`64` | ~66 µs| ~925 µs|~240 arith. / ~17 trig |
+|`128` | ~169 µs| ~1 957 µs|~94 arith. / ~8 trig |
+|`256` | ~89 µs| ~5 346 µs|~180 arith. / ~3 trig |
 
 ;Hard limit — trig at high `calcPrec`:
 `sin` `cos` `tan` `asin` `acos` `atan` `sinh` `cosh` throw `[DecimalError] Precision limit exceeded` at precision ≥ 510. The widget caps options at `256`.
