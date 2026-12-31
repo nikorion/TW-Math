@@ -314,7 +314,7 @@ wrong result** that the default precision cap cannot fix:
 **Calculation precision modes**
 
 | `calcPrec` | Engine | Significant digits | Typical cost vs float |
-|---|---|---|---|
+|---|---| ---: |---|
 | `float` (default) | IEEE 754 | ~16 | 1× baseline |
 | `64` | BigNumber | 64 | ~3–4× slower |
 | `128` | BigNumber | 128 | ~5–6× slower |
@@ -343,11 +343,11 @@ reduces rounding errors in intermediate steps.
 **Performance thresholds (benchmarked on V8/Node.js)**
 
 | `calcPrec` | µs/eval (arithmetic) | µs/eval (`sin`/`cos`) | Widgets before jank |
-|---|---|---|---|
-| `float` | ~13 µs | ~14 µs | >1000 ✅ |
-| `64` | ~66 µs | ~925 µs | ~240 (arith.) / ~17 (trig) |
-| `128` | ~169 µs | ~1 957 µs | ~94 (arith.) / ~8 (trig) |
-| `256` | ~89 µs | ~5 346 µs | ~180 (arith.) / ~3 (trig) |
+|---| ---: | ---: |---|
+| `float` | ~13 | ~14 | >1000 ✅ |
+| `64` | ~66 | ~925 | ~240 (arith.) / ~17 (trig) |
+| `128` | ~169 | ~1 957 | ~94 (arith.) / ~8 (trig) |
+| `256` | ~89 | ~5 346 | ~180 (arith.) / ~3 (trig) |
 
 The LRU cache means these costs apply only on first evaluation per unique
 expression per tiddler change.

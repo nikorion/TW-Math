@@ -70,10 +70,10 @@ Numbers in formulas use NNBSP (U+202F) as thousands separator.  Scientific expon
 
 !! `output="raw"` — unformatted result
 
-|!Expression | !`output="text"`| !`output="raw"`|h
-|`4 * pi * 100^2` | <$math output="text">4 * pi * 100^2</$math>| <$math output="raw">4 * pi * 100^2</$math>|
-|`1.38e-23 * 300` | <$math output="text">1.38e-23 * 300</$math>| <$math output="raw">1.38e-23 * 300</$math>|
-|`5 m + 50 cm` | <$math output="text">5 m + 50 cm</$math>| <$math output="raw">5 m + 50 cm</$math>|
+|!Expression |!`output="text"` |!`output="raw"` |h
+|`4 * pi * 100^2` |<$math output="text">4 * pi * 100^2</$math> |<$math output="raw">4 * pi * 100^2</$math> |
+|`1.38e-23 * 300` |<$math output="text">1.38e-23 * 300</$math> |<$math output="raw">1.38e-23 * 300</$math> |
+|`5 m + 50 cm` |<$math output="text">5 m + 50 cm</$math> |<$math output="raw">5 m + 50 cm</$math> |
 
 !! Mathematical functions & constants
 
@@ -101,14 +101,14 @@ Numbers in formulas use NNBSP (U+202F) as thousands separator.  Scientific expon
 
 !! Units & conversions
 
-|!Expression | !Result|h
-|`9.81 m/s^2 * 80 kg` (force) | <$math>9.81 m/s^2 * 80 kg</$math>|
-|`9.81 m/s^2 * 80 kg * 10 m` (energy) | <$math>9.81 m/s^2 * 80 kg * 10 m</$math>|
-|`12 cm to mm` | <$math>12 cm to mm</$math>|
-|`100 degF to degC` | <$math>100 degF to degC</$math>|
-|`460 V * 20 A * 30 days to kWh` | <$math>460 V * 20 A * 30 days to kWh</$math>|
-|`100 km/h to m/s` | <$math>100 km/h to m/s</$math>|
-|`3 kg + 1500 g` (mixed units) | <$math>3 kg + 1500 g</$math>|
+|!Expression |!Result |h
+|`9.81 m/s^2 * 80 kg` (force) |<$math>9.81 m/s^2 * 80 kg</$math> |
+|`9.81 m/s^2 * 80 kg * 10 m` (energy) |<$math>9.81 m/s^2 * 80 kg * 10 m</$math> |
+|`12 cm to mm` |<$math>12 cm to mm</$math> |
+|`100 degF to degC` |<$math>100 degF to degC</$math> |
+|`460 V * 20 A * 30 days to kWh` |<$math>460 V * 20 A * 30 days to kWh</$math> |
+|`100 km/h to m/s` |<$math>100 km/h to m/s</$math> |
+|`3 kg + 1500 g` (mixed units) |<$math>3 kg + 1500 g</$math> |
 
 !! Complex numbers
 

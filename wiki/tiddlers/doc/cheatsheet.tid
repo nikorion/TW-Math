@@ -209,10 +209,10 @@ Default is `float` (IEEE 754, ~16 digits). BigNumber only needed for specific ca
 
 ;Performance (V8/Node.js):
 |!`calcPrec` | !µs/eval arithmetic| !µs/eval `sin`/`cos`|!Widgets before 16 ms jank |
-|`float` (default) | ~13 µs| ~14 µs|>1 000 ✅ |
-|`64` | ~66 µs| ~925 µs|~240 arith. / ~17 trig |
-|`128` | ~169 µs| ~1 957 µs|~94 arith. / ~8 trig |
-|`256` | ~89 µs| ~5 346 µs|~180 arith. / ~3 trig |
+|`float` (default) | ~13| ~14|>1 000 ✅ |
+|`64` | ~66| ~925|~240 arith. / ~17 trig |
+|`128` | ~169| ~1 957|~94 arith. / ~8 trig |
+|`256` | ~89| ~5 346|~180 arith. / ~3 trig |
 
 ;Hard limit — trig at high `calcPrec`:
 `sin` `cos` `tan` `asin` `acos` `atan` `sinh` `cosh` throw `[DecimalError] Precision limit exceeded` at precision ≥ 510. The widget caps options at `256`.

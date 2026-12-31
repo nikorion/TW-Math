@@ -269,10 +269,10 @@ Note on BigNumber digit counts: `calcPrec="64"` means 64 ''decimal'' significant
 !!! Performance thresholds
 
 |!`calcPrec` | !µs/eval (arithmetic)| !µs/eval (`sin`/`cos`)|!Widgets before 16 ms jank |
-|`float` | ~13 µs| ~14 µs|>1 000 ✅ |
-|`64` | ~66 µs| ~925 µs|~240 arith. / ~17 trig |
-|`128` | ~169 µs| ~1 957 µs|~94 arith. / ~8 trig |
-|`256` | ~89 µs| ~5 346 µs|~180 arith. / ~3 trig |
+|`float` | ~13| ~14|>1 000 ✅ |
+|`64` | ~66| ~925|~240 arith. / ~17 trig |
+|`128` | ~169| ~1 957|~94 arith. / ~8 trig |
+|`256` | ~89| ~5 346|~180 arith. / ~3 trig |
 
 The LRU cache (500 entries) means each unique expression is evaluated only once per tiddler change.
 

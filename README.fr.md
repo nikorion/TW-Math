@@ -315,7 +315,7 @@ Ne passer à un mode de précision BigNumber que lorsque float produit un
 **Modes de précision de calcul**
 
 | `calcPrec` | Moteur | Chiffres significatifs | Coût typique par rapport à float |
-|---|---|---|---|
+|---|---| ---: |---|
 | `float` (défaut) | IEEE 754 | ~16 | 1× (référence) |
 | `64` | BigNumber | 64 | ~3–4× plus lent |
 | `128` | BigNumber | 128 | ~5–6× plus lent |
@@ -344,11 +344,11 @@ ne fait que réduire les erreurs d'arrondi dans les étapes intermédiaires.
 **Seuils de performance (mesurés sur V8/Node.js)**
 
 | `calcPrec` | µs/éval. (arithmétique) | µs/éval. (`sin`/`cos`) | Widgets avant saccades |
-|---|---|---|---|
-| `float` | ~13 µs | ~14 µs | >1000 ✅ |
-| `64` | ~66 µs | ~925 µs | ~240 (arith.) / ~17 (trigo) |
-| `128` | ~169 µs | ~1 957 µs | ~94 (arith.) / ~8 (trigo) |
-| `256` | ~89 µs | ~5 346 µs | ~180 (arith.) / ~3 (trigo) |
+|---| ---: | ---: |---|
+| `float` | ~13 | ~14 | >1000 ✅ |
+| `64` | ~66 | ~925 | ~240 (arith.) / ~17 (trigo) |
+| `128` | ~169 | ~1 957 | ~94 (arith.) / ~8 (trigo) |
+| `256` | ~89 | ~5 346 | ~180 (arith.) / ~3 (trigo) |
 
 Grâce au cache LRU, ces coûts ne s'appliquent qu'à la première évaluation de
 chaque expression distincte, à chaque modification de tiddler.
