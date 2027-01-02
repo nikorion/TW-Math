@@ -10,7 +10,7 @@
     "nikorion/gamut",
     "nikorion/folio",
     "nikorion/theme-base",
-    "nikorion/layout",
+    "nikorion/layout",    "nikorion/lucide-core",
     "nikorion/detect-language",
     "nikorion/editor",
     "nikorion/dev-lingo"
@@ -67,7 +67,7 @@
       "text/plain",
       "",
       "publishFilter",
-      "-[[$:/themes/nikorion/gamut]] -[[$:/themes/nikorion/folio]] -[[$:/plugins/nikorion/theme-base]] -[[$:/plugins/nikorion/layout]] -[[$:/config/SyncFilter]] -[[$:/config/FileSystemPaths]] -[[$:/config/OriginalTiddlerPaths]] -[[$:/plugins/wikilabs/link-to-tabs]] -[[$:/plugins/wikilabs/link-to-tabs/config]] -[[$:/plugins/kookma/commander]]",
+      "-[[$:/themes/nikorion/gamut]] -[[$:/themes/nikorion/folio]] -[[$:/plugins/nikorion/theme-base]] -[[$:/plugins/nikorion/layout]] -[[$:/plugins/tiddlywiki/lucide-core]] -[[$:/config/SyncFilter]] -[[$:/config/FileSystemPaths]] -[[$:/config/OriginalTiddlerPaths]] -[[$:/plugins/wikilabs/link-to-tabs]] -[[$:/plugins/wikilabs/link-to-tabs/config]] -[[$:/plugins/kookma/commander]]",
       "--render",
       "$:/core/templates/tiddlywiki5.js",
       "[[tiddlywikicore-]addsuffix<version>addsuffix[.js]]",
